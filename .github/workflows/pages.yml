@@ -1,0 +1,43 @@
+name: pages
+
+# Publishes site/ to GitHub Pages, with the latest screenshots, brand files and fonts copied in.
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/images/**", "docs/brand/**", "benchtop/ui/favicon.svg", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble
+        run: |
+          mkdir -p _site/img _site/fonts
+          cp -r site/. _site/
+          cp docs/images/color-applied.png docs/images/color.png docs/images/silence.png docs/images/vfx-shots.png \
+             docs/images/deliver-plan.png docs/images/doctor.png docs/images/social-preview.png _site/img/
+          cp docs/brand/icon-small.svg _site/img/
+          cp docs/brand/wm-dark-line.svg _site/img/wordmark-line.svg
+          cp docs/brand/wm-dark-solid.svg _site/img/wordmark-solid.svg
+          cp benchtop/ui/favicon.svg _site/img/favicon.svg
+          cp benchtop/ui/fonts/*.woff2 benchtop/ui/fonts/OFL-*.txt _site/fonts/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deploy
+        uses: actions/deploy-pages@v4

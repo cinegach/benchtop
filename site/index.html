@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BenchTOP · The free toolkit for DaVinci Resolve</title>
+<meta name="description" content="Cut silences, pull VFX plates, build deliverables, fix media and auto-grade log footage. Free and open source for DaVinci Resolve Studio and Free.">
+<meta property="og:title" content="BenchTOP · The free toolkit for DaVinci Resolve">
+<meta property="og:description" content="Silence cutter, VFX pull list, deliverables, media doctor and Auto Color. Free, MIT licensed.">
+<meta property="og:image" content="img/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Outfit;font-weight:400;font-display:swap;src:url(fonts/outfit-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:500;font-display:swap;src:url(fonts/outfit-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:600;font-display:swap;src:url(fonts/outfit-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Outfit;font-weight:700;font-display:swap;src:url(fonts/outfit-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:JB;font-weight:400;font-display:swap;src:url(fonts/jetbrains-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:JB;font-weight:500;font-display:swap;src:url(fonts/jetbrains-mono-latin-500-normal.woff2) format("woff2")}
+:root{
+  --bg:#06070d;--panel:rgba(255,255,255,.035);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);
+  --text:#e8ebf1;--dim:#8a93a3;--accent:#00aeef;--hi:#5fd2ff;--deep:#0a74c9;
+  --spring:cubic-bezier(.2,1.25,.35,1);--ease:cubic-bezier(.2,.8,.2,1);
+  --mono:JB,ui-monospace,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:Outfit,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
+.label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.mono{font-family:var(--mono)}
+
+/* nav */
+nav{position:fixed;inset:16px 0 auto;z-index:20;display:flex;justify-content:center;pointer-events:none}
+.bar{pointer-events:auto;display:flex;align-items:center;gap:28px;padding:8px 8px 8px 16px;border-radius:999px;
+  background:rgba(12,14,24,.62);border:1px solid var(--line);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4);
+  box-shadow:0 10px 40px -10px rgba(0,0,0,.6)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand .mk{width:30px;height:30px;border-radius:8px;overflow:hidden}
+.brand .wm{height:15px;width:auto}
+.links{display:flex;gap:4px}
+.links a{font-size:14.5px;color:var(--dim);padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
+.links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:15px;padding:11px 20px;border-radius:999px;
+  transition:transform .35s var(--spring),box-shadow .3s,background .2s,border-color .2s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px) scale(1.02)}
+.btn:active{transform:scale(.98)}
+.btn.primary{background:linear-gradient(180deg,#36c6ff,#00a2e4);color:#02121c;box-shadow:0 8px 30px -8px rgba(0,174,239,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.primary:hover{box-shadow:0 12px 40px -8px rgba(0,174,239,.85),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.btn.ghost:hover{border-color:rgba(95,210,255,.5);background:rgba(0,174,239,.08)}
+.btn svg{width:17px;height:17px}
+.bar .btn{padding:9px 16px;font-size:14px}
+
+/* hero */
+.hero{position:relative;padding:150px 0 40px;text-align:center;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-20% -10% auto;height:900px;z-index:-1;
+  background:radial-gradient(600px 380px at 50% 18%,rgba(0,174,239,.22),transparent 70%),radial-gradient(500px 300px at 85% 40%,rgba(10,116,201,.16),transparent 70%)}
+.grid{position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(0,174,239,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(0,174,239,.06) 1px,transparent 1px);
+  background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse 70% 55% at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse 70% 55% at 50% 30%,#000 30%,transparent 75%)}
+.hero .wmbig{height:clamp(56px,9vw,104px);width:auto;margin:0 auto 34px}
+h1{font-size:clamp(40px,6.2vw,76px);font-weight:600;letter-spacing:-.035em;line-height:1.02}
+h1 em{font-style:normal;background:linear-gradient(100deg,#9eeaff,#00aeef 55%,#0a74c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:30px 0 34px}
+.chip{font-size:13.5px;color:var(--dim);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.chip b{color:var(--text);font-weight:500}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ctas .btn{padding:14px 24px;font-size:16px}
+.shot{margin:70px auto 0;width:min(1180px,100%);border-radius:22px;overflow:hidden;border:1px solid var(--line2);
+  box-shadow:0 60px 140px -40px rgba(0,0,0,.95),0 0 0 1px rgba(0,174,239,.1),0 -20px 120px -40px rgba(0,174,239,.35);
+  transform:perspective(2400px) rotateX(8deg);transform-origin:center top;transition:transform 1s var(--ease)}
+.shot.flat{transform:none}
+
+/* sections */
+section{padding:130px 0 0}
+h2{font-size:clamp(32px,4.4vw,54px);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin-bottom:44px}
+h2 em{font-style:normal;color:var(--hi)}
+
+/* wipe */
+.wipe{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;border:1px solid var(--line2);cursor:ew-resize;user-select:none;touch-action:pan-y;
+  box-shadow:0 40px 120px -40px rgba(0,0,0,.9)}
+.wipe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.wipe .log{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.wipe .line{position:absolute;top:0;bottom:0;left:var(--x,50%);width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 20px rgba(0,0,0,.6);pointer-events:none}
+.wipe .knob{position:absolute;top:50%;left:var(--x,50%);width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;pointer-events:none;
+  background:rgba(8,10,18,.55);border:2px solid #fff;backdrop-filter:blur(8px);display:grid;place-items:center;transition:transform .4s var(--spring)}
+.wipe:hover .knob{transform:scale(1.08)}
+.wipe .knob svg{width:20px;height:20px}
+.wipe .tag{position:absolute;bottom:18px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);pointer-events:none}
+.wipe .tag.l{left:18px}.wipe .tag.r{right:18px;color:var(--hi)}
+.thumbs{display:flex;gap:10px;margin-top:14px}
+.thumbs button{all:unset;cursor:pointer;width:120px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line);opacity:.55;transition:opacity .2s,border-color .2s,transform .35s var(--spring)}
+.thumbs button:hover{opacity:.9;transform:translateY(-2px)}
+.thumbs button[aria-pressed=true]{opacity:1;border-color:var(--accent)}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
+.fact{padding:22px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.fact .n{font-size:40px;font-weight:600;letter-spacing:-.03em}
+.fact .n small{font-size:18px;color:var(--dim);font-weight:500}
+.fact p{color:var(--dim);font-size:14.5px;margin-top:6px;line-height:1.45}
+.nodes{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+.nodes span{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;padding:8px 10px;border-radius:9px;border:1px solid var(--line);color:var(--dim)}
+.nodes span.on{color:var(--hi);border-color:rgba(0,174,239,.45);background:rgba(0,174,239,.08)}
+
+/* tools */
+.tools{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.tool{grid-column:span 2;border-radius:20px;overflow:hidden;background:var(--panel);border:1px solid var(--line);transition:border-color .25s,transform .45s var(--spring)}
+.tool:hover{border-color:rgba(95,210,255,.35);transform:translateY(-3px)}
+.tool.wide{grid-column:span 3}
+.tool .pic{aspect-ratio:16/10;overflow:hidden;border-bottom:1px solid var(--line)}
+.tool .pic img{width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .8s var(--ease)}
+.tool:hover .pic img{transform:scale(1.03)}
+.tool .tx{padding:20px 22px 24px}
+.tool h3{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.tool p{color:var(--dim);font-size:15px;line-height:1.5;margin-top:6px}
+
+/* modes */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mode{padding:32px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
+.mode .k{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.1em;padding:5px 10px;border-radius:999px;border:1px solid rgba(0,174,239,.4);color:var(--hi);margin-bottom:18px}
+.mode h3{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.mode ol{list-style:none;margin-top:18px;display:grid;gap:12px;counter-reset:s}
+.mode li{counter-increment:s;display:flex;gap:14px;color:#c9cfd9;font-size:15.5px;line-height:1.45}
+.mode li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:12.5px;color:var(--accent);padding-top:3px}
+
+/* community */
+.comm{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{display:flex;flex-direction:column;padding:28px;border-radius:22px;background:var(--panel);border:1px solid var(--line);transition:border-color .25s,transform .45s var(--spring)}
+a.card:hover{border-color:rgba(95,210,255,.4);transform:translateY(-3px)}
+.card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(0,174,239,.1);border:1px solid rgba(0,174,239,.3);margin-bottom:20px}
+.card .ic svg{width:22px;height:22px;stroke:var(--hi)}
+.card h3{font-size:21px;font-weight:600}
+.card p{color:var(--dim);font-size:15px;line-height:1.5;margin-top:8px;flex:1}
+.card .go{margin-top:20px;font-size:14.5px;color:var(--hi);display:flex;align-items:center;gap:6px}
+.card .go svg{width:15px;height:15px;transition:transform .35s var(--spring)}
+a.card:hover .go svg{transform:translateX(4px)}
+.perks{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.plan{padding:30px;border-radius:22px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
+.plan.main{background:linear-gradient(180deg,rgba(0,174,239,.12),rgba(0,174,239,.02));border-color:rgba(0,174,239,.4)}
+.plan .price{font-size:46px;font-weight:600;letter-spacing:-.03em;margin:14px 0 4px}
+.plan .price small{font-size:16px;color:var(--dim);font-weight:500}
+.plan ul{list-style:none;display:grid;gap:10px;margin:18px 0 26px;flex:1}
+.plan li{display:flex;gap:10px;font-size:15px;color:#c9cfd9;line-height:1.4}
+.plan li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:radial-gradient(circle,var(--accent) 3px,transparent 4px),rgba(0,174,239,.12)}
+.plan .btn{justify-content:center}
+.soon{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--hi);border:1px solid rgba(0,174,239,.35);padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+
+footer{margin-top:140px;padding:50px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer .row{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center}
+footer .fl{display:flex;gap:22px;flex-wrap:wrap}
+footer a:hover{color:var(--text)}
+
+@media (max-width:900px){
+  .links{display:none}
+  .facts{grid-template-columns:1fr 1fr}
+  .tools,.modes,.comm,.plans{grid-template-columns:1fr}
+  .tool,.tool.wide{grid-column:auto}
+  .shot{transform:none}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<nav><div class="bar">
+  <a class="brand" href="#top"><span class="mk" id="mk"></span><img class="wm" src="img/wordmark-solid.svg" alt="BenchTOP"></a>
+  <div class="links"><a href="#color">Auto Color</a><a href="#tools">Tools</a><a href="#community">Community</a><a href="#free">Pricing</a></div>
+  <a class="btn primary dl" href="https://github.com/cinegach/benchtop">Get BenchTOP</a>
+</div></nav>
+
+<header class="hero" id="top">
+  <div class="grid"></div>
+  <div class="wrap">
+    <img class="wmbig" src="img/wordmark-line.svg" alt="BenchTOP">
+    <h1>The free toolkit for<br><em>DaVinci Resolve</em></h1>
+    <div class="chips">
+      <span class="chip"><b>Studio</b> live</span>
+      <span class="chip"><b>Free</b> via timeline files</span>
+      <span class="chip">macOS · Windows · Linux</span>
+      <span class="chip">Open source · MIT</span>
+    </div>
+    <div class="ctas">
+      <a class="btn primary dl" href="https://github.com/cinegach/benchtop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg><span>Get BenchTOP</span></a>
+      <a class="btn ghost" href="https://github.com/cinegach/benchtop"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>View source</a>
+    </div>
+    <img class="shot" id="hshot" src="img/color-applied.png" alt="BenchTOP Auto Color grading four interview shots, with log and graded halves side by side">
+  </div>
+</header>
+
+<section id="color"><div class="wrap">
+  <div class="label" style="margin-bottom:14px">Auto Color</div>
+  <h2>Log in. <em>Graded</em> out.</h2>
+  <div class="wipe" id="wipe" style="--x:50%">
+    <img class="graded" id="wg" src="img/closeup-graded.jpg" alt="Graded">
+    <img class="log" id="wl" src="img/closeup-log.jpg" alt="Sony S-Log3 as shot">
+    <i class="line"></i>
+    <span class="knob"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></span>
+    <span class="tag l">S-Log3 as shot</span><span class="tag r">BenchTOP grade</span>
+  </div>
+  <div class="thumbs">
+    <button aria-pressed="true" data-k="closeup"><img src="img/closeup-graded.jpg" alt="Close-up"></button>
+    <button aria-pressed="false" data-k="wide"><img src="img/wide-graded.jpg" alt="Wide"></button>
+  </div>
+  <div class="facts">
+    <div class="fact"><div class="n">12</div><p>Camera log formats read from the file, from S-Log3 and LogC4 to Apple Log and D-Log.</p></div>
+    <div class="fact"><div class="n">9</div><p>Labeled nodes in Resolve, so you see what changed what.</p></div>
+    <div class="fact"><div class="n">6</div><p>QC checks per shot: highlights, shadows, gamut, exposure, noise, scene match.</p></div>
+    <div class="fact"><div class="n">1<small> click</small></div><p>Back to your own grade. Auto Color works on its own color version.</p></div>
+  </div>
+  <div class="nodes"><span>01 NR</span><span class="on">02 INPUT CST</span><span class="on">03 BALANCE</span><span class="on">04 CONTRAST</span><span class="on">05 MATCH</span><span>06 SKIN</span><span>07 LOOK</span><span>08 COLORIST</span><span class="on">09 OUTPUT CST</span></div>
+</div></section>
+
+<section id="tools"><div class="wrap">
+  <div class="label" style="margin-bottom:14px">Five tools, one window</div>
+  <h2>The busywork, <em>handled.</em></h2>
+  <div class="tools">
+    <div class="tool wide"><div class="pic"><img loading="lazy" src="img/silence.png" alt="Silence Cutter"></div><div class="tx"><h3>Silence Cutter</h3><p>Reads your room tone, shows every cut on the waveform, and builds a cut timeline next to your edit. Filler words too, on your machine.</p></div></div>
+    <div class="tool wide"><div class="pic"><img loading="lazy" src="img/vfx-shots.png" alt="VFX Pull"></div><div class="tx"><h3>VFX Pull</h3><p>Markers in, shot codes out: pull list, EDL, a printable sheet with thumbnails, and ProRes 4444 or EXR plates.</p></div></div>
+    <div class="tool"><div class="pic"><img loading="lazy" src="img/deliver-plan.png" alt="Deliverables"></div><div class="tx"><h3>Deliverables</h3><p>Web, 9:16, 4:5, square, review copy, WAV, MP3 and poster frame, all on one naming pattern.</p></div></div>
+    <div class="tool"><div class="pic"><img loading="lazy" src="img/doctor.png" alt="Media Doctor"></div><div class="tx"><h3>Media Doctor</h3><p>Names the drive that isn't connected, then relinks offline media to the right copy.</p></div></div>
+    <div class="tool"><div class="pic"><img loading="lazy" src="img/color.png" alt="Auto Color"></div><div class="tx"><h3>Auto Color</h3><p>Balances, matches and checks every shot on its own version, so your grade stays one click away.</p></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Studio or Free. <em>Both work.</em></h2>
+  <div class="modes">
+    <div class="mode"><span class="k">STUDIO · LIVE</span><h3>Talks to Resolve directly</h3>
+      <ol><li>Set External scripting to Local, restart Resolve.</li><li>Open BenchTOP. It connects on its own.</li><li>Results land straight on your timeline.</li></ol></div>
+    <div class="mode"><span class="k">FREE · ROUND TRIP</span><h3>Works through timeline files</h3>
+      <ol><li>Export the timeline as FCPXML or OTIO.</li><li>Run the tool in BenchTOP.</li><li>Import the file it writes back into Resolve.</li></ol></div>
+  </div>
+</div></section>
+
+<section id="community"><div class="wrap">
+  <div class="label" style="margin-bottom:14px">Built with the people who use it</div>
+  <h2>Help train the <em>Community Models.</em></h2>
+  <div class="comm">
+    <a class="card" href="https://github.com/cinegach/benchtop/issues/new?template=camera.yml">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></svg></span>
+      <h3>Add your camera</h3><p>A log curve, a few detection hints and a 10-second clip with a chart. Small, testable, and it ships to everyone.</p>
+      <span class="go">Request or add a camera <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+    <a class="card" href="https://github.com/cinegach/benchtop/blob/main/FOOTAGE_RELEASE.md">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/></svg></span>
+      <h3>Contribute footage</h3><p>Your footage trains only the free Community Models, never a private one. You keep ownership, and you can pull it from future training.</p>
+      <span class="go">Read the release <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+    <a class="card" href="https://github.com/cinegach/benchtop/issues?q=is%3Aopen+label%3A%22%F0%9F%92%8E+Bounty%22">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9Z"/><path d="M3 9h18M9 3l3 18M15 3l-3 18"/></svg></span>
+      <h3>Get paid for it</h3><p>Issues marked Bounty pay cash when your fix is merged. Every contributor gets credit and supporter builds free for life.</p>
+      <span class="go">See open bounties <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+  </div>
+</div></section>
+
+<section id="free"><div class="wrap">
+  <h2>Free. <em>Actually free.</em></h2>
+  <div class="plans">
+    <div class="plan main"><div class="label">BenchTOP</div><div class="price">$0</div>
+      <ul><li>All five tools</li><li>Resolve Studio and Free</li><li>No account, no telemetry, nothing uploaded</li><li>Community Models for any footage, paid jobs included</li></ul>
+      <a class="btn primary dl" href="https://github.com/cinegach/benchtop"><span>Get BenchTOP</span></a></div>
+    <div class="plan"><div class="label">Supporter <span class="soon">Soon</span></div><div class="price">You pick</div>
+      <ul><li>Signed builds that update themselves</li><li>New camera profiles first</li><li>Free for life for every contributor</li></ul>
+      <a class="btn ghost" href="mailto:steven@cinegach.com?subject=BenchTOP%20supporter%20builds">Tell me when it's ready</a></div>
+    <div class="plan"><div class="label">Studios over $1M revenue</div><div class="price">License</div>
+      <ul><li>Required to use the Community Models</li><li>Commercial integration in your own product</li><li>The app's MIT code stays free for everyone</li></ul>
+      <a class="btn ghost" href="mailto:steven@cinegach.com?subject=BenchTOP%20studio%20license">steven@cinegach.com</a></div>
+  </div>
+</div></section>
+
+<footer><div class="wrap row">
+  <div>© Cinegach Studios LLC · BenchTOP is not affiliated with Blackmagic Design.</div>
+  <div class="fl"><a href="https://github.com/cinegach/benchtop">GitHub</a><a href="https://github.com/cinegach/benchtop/blob/main/LICENSE">MIT License</a><a href="https://github.com/cinegach/benchtop/blob/main/MODEL_LICENSE.md">Model License</a><a href="https://github.com/cinegach/benchtop/blob/main/CONTRIBUTING.md">Contribute</a></div>
+</div></footer>
+
+<script>
+// mark
+fetch("img/icon-small.svg").then(r=>r.text()).then(t=>{const m=document.getElementById("mk");m.innerHTML=t.replace(/viewBox="0 0 1024 1024"[^>]*>/,'viewBox="100 100 824 824" width="30" height="30">');}).catch(()=>{});
+// hero tilt flattens as you scroll
+const hs=document.getElementById("hshot");
+addEventListener("scroll",()=>hs.classList.toggle("flat",scrollY>60),{passive:true});
+// wipe
+const w=document.getElementById("wipe");let drag=false;
+const setX=e=>{const b=w.getBoundingClientRect();const x=Math.max(0,Math.min(100,((e.clientX-b.left)/b.width)*100));w.style.setProperty("--x",x.toFixed(2)+"%")};
+w.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"||drag)setX(e)});
+w.addEventListener("pointerdown",e=>{drag=true;w.setPointerCapture(e.pointerId);setX(e)});
+w.addEventListener("pointerup",()=>drag=false);
+document.querySelectorAll(".thumbs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".thumbs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.getElementById("wg").src=`img/${b.dataset.k}-graded.jpg`;document.getElementById("wl").src=`img/${b.dataset.k}-log.jpg`;
+}));
+// once a release exists, the buttons download it directly
+fetch("https://api.github.com/repos/cinegach/benchtop/releases/latest").then(r=>r.ok?r.json():null).then(rel=>{
+  if(!rel||!rel.assets)return;
+  const mac=navigator.userAgent.includes("Mac"),win=navigator.userAgent.includes("Windows");
+  const a=rel.assets.find(x=>mac?/arm64.*\.dmg$|\.dmg$/i.test(x.name):win?/\.exe$/i.test(x.name):/\.(tar\.gz|AppImage)$/i.test(x.name));
+  document.querySelectorAll(".dl").forEach(el=>{el.href=a?a.browser_download_url:rel.html_url;const s=el.querySelector("span")||el;s.textContent=a?`Download for ${mac?"Mac":win?"Windows":"Linux"}`:`Download ${rel.tag_name}`;});
+}).catch(()=>{});
+</script>
+</body>
+</html>

@@ -28,6 +28,8 @@ It works live with **Resolve Studio**, and with **Resolve Free** through timelin
 
 ffmpeg comes inside the app. Nothing else to install.
 
+Website: **[cinegach.github.io/benchtop](https://cinegach.github.io/benchtop)**
+
 ## Install in three steps
 
 1. **Install.** Mac: open the `.dmg` and drag Benchtop to Applications. Windows: run `BenchtopSetup.exe`. Linux: unpack and run `./install.sh`.
