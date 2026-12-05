@@ -121,6 +121,23 @@ def _applelog_enc(r: Array) -> Array:
                     np.where(r >= k["R0"], k["c"] * (r - k["R0"]) ** 2, 0.0))
 
 
+_SAMSUNG = dict(xt=0.01, x0=-0.05, yt=0.206561909, a1=0.258984868, b1=0.0003645, g1=0.720504856,
+                a2=-0.20942, b2=0.016904, g2=-0.24597)
+
+
+def _samsunglog(x: Array) -> Array:
+    """Samsung Log decode from the 2025 Samsung Log white paper."""
+    k = _SAMSUNG
+    return np.where(x >= k["yt"], 10.0 ** ((x - k["g1"]) / k["a1"]) - k["b1"],
+                    np.where(x >= 0, k["b2"] - 10.0 ** ((x - k["g2"]) / k["a2"]), k["x0"]))
+
+
+def _samsunglog_enc(x: Array) -> Array:
+    k = _SAMSUNG
+    return np.where(x >= k["xt"], k["a1"] * np.log10(np.maximum(x + k["b1"], 1e-10)) + k["g1"],
+                    np.where(x >= k["x0"], k["a2"] * np.log10(np.maximum(k["b2"] - x, 1e-10)) + k["g2"], 0.0))
+
+
 def _dlog(x: Array) -> Array:
     return np.where(x <= 0.14, (x - 0.0929) / 6.025, (10.0 ** (3.89616 * x - 2.27752) - 0.0108) / 0.9892)
 
@@ -213,6 +230,7 @@ CURVES: Dict[str, Tuple[Callable[[Array], Array], Callable[[Array], Array]]] = {
     "bmdfilm5": (_bmdgen5, _bmdgen5_enc),
     "log3g10": (_log3g10, _log3g10_enc),
     "applelog": (_applelog, _applelog_enc),
+    "samsunglog": (_samsunglog, _samsunglog_enc),
     "dlog": (_dlog, _dlog_enc),
     "flog2": (_flog2, _flog2_enc),
     "nlog": (_nlog, _nlog_enc),

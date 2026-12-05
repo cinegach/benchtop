@@ -76,6 +76,13 @@ gamut = "rec2020"
 hints = ["apple log", "applelog"]
 
 [[camera]]
+id = "samsung-log"
+label = "Samsung Log / Rec.2020"
+curve = "samsunglog"
+gamut = "rec2020"
+hints = ["samsung log", "samsunglog"]
+
+[[camera]]
 id = "dji-dlog"
 label = "DJI D-Log / D-Gamut"
 curve = "dlog"
