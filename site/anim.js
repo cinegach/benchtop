@@ -51,15 +51,21 @@
   .bt-stat b{font-family:JB,monospace;font-weight:500;font-size:19px}
   .bt-stat b.c{color:#5fd2ff}
   .bt-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .bt-btn{text-align:center;font-size:14.5px;font-weight:500;padding:12px 0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);transition:transform .35s ${SPRING},box-shadow .3s,background .2s}
+  .bt-btn{text-align:center;font-size:14.5px;font-weight:500;padding:12px 0;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03);transition:transform .35s ${SPRING},box-shadow .5s,background .2s,outline-color .3s;outline:2px solid transparent}
   .bt-btn.p{background:linear-gradient(180deg,#36c6ff,#00a2e4);color:#02121c;border-color:transparent;box-shadow:0 8px 24px -8px rgba(0,174,239,.8)}
   .bt-btn.press{transform:scale(.94)}
   .bt-toast{position:absolute;left:50%;top:330px;transform:translate(-50%,12px);opacity:0;padding:10px 16px;border-radius:999px;font-size:13.5px;background:rgba(10,40,30,.9);border:1px solid rgba(79,224,166,.5);color:#9ff0cf;z-index:6;transition:opacity .35s,transform .6s ${SPRING};white-space:nowrap}
   .bt-toast.on{opacity:1;transform:translate(-50%,0)}
   .cursor{position:absolute;left:0;top:0;width:26px;height:26px;z-index:9;pointer-events:none;filter:drop-shadow(0 3px 6px rgba(0,0,0,.6))}
-  .cursor::after{content:"";position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid #5fd2ff;opacity:0;transform:scale(.4)}
-  .cursor.click::after{animation:btclick .5s ${EASE}}
-  @keyframes btclick{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(1.4)}}
+  .cursor::before,.cursor::after{content:"";position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;opacity:0}
+  .cursor::after{border:3px solid #5fd2ff;box-shadow:0 0 18px #00aeef}
+  .cursor::before{background:radial-gradient(circle,rgba(95,210,255,.55),rgba(95,210,255,0) 70%)}
+  .cursor.click::after{animation:btclick .7s ${EASE}}
+  .cursor.click::before{animation:btglow .7s ${EASE}}
+  @keyframes btclick{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(1.9)}}
+  @keyframes btglow{0%{opacity:1;transform:scale(.5)}100%{opacity:0;transform:scale(1.6)}}
+  .bt-btn.press{transform:scale(.92);box-shadow:0 0 0 4px rgba(95,210,255,.55),0 0 40px rgba(0,174,239,.9)!important;outline:2px solid #9eeaff;outline-offset:3px}
+  .bt-btn.lit{box-shadow:0 0 0 3px rgba(95,210,255,.35),0 0 30px rgba(0,174,239,.6)}
   .bt-cap{position:absolute;left:22px;bottom:18px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.35);z-index:4}
   `;
   const style = el("style"); style.textContent = css; document.head.appendChild(style);
@@ -92,8 +98,8 @@
       },
       async click(btn) {
         c.classList.remove("click"); void c.offsetWidth; c.classList.add("click");
-        if (btn) { btn.classList.add("press"); await sleep(140); btn.classList.remove("press"); }
-        await sleep(260);
+        if (btn) { btn.classList.add("press", "lit"); await sleep(220); btn.classList.remove("press"); setTimeout(() => btn.classList.remove("lit"), 900); }
+        await sleep(300);
       },
     };
   }
@@ -107,7 +113,7 @@
       return `translate(${tx}px,${ty}px) scale(${z})`;
     };
     return {
-      move(fx, fy, z, ms = 2000) { const to = tf(fx, fy, z); c.animate([{ transform: cur }, { transform: to }], { duration: ms, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" }); cur = to; },
+      move(fx, fy, z, ms = 2000) { const to = tf(fx, fy, z); c.animate([{ transform: cur }, { transform: to }], { duration: ms, easing: "cubic-bezier(.65,0,.35,1)", fill: "forwards" }); cur = to; },
       pan(fx, fy, z) { const to = tf(fx, fy, z); c.getAnimations().forEach((a) => a.cancel()); c.style.transform = to; cur = to; },
       reset() { c.style.transform = ""; cur = "translate(0px,0px) scale(1)"; c.getAnimations().forEach((a) => a.cancel()); },
     };
