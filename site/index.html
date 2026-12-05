@@ -150,6 +150,7 @@ a.card:hover .go svg{transform:translateX(4px)}
 .plan .btn{justify-content:center}
 .soon{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--hi);border:1px solid rgba(0,174,239,.35);padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
 
+.anim{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 40px 120px -40px rgba(0,0,0,.9),0 0 80px -40px rgba(0,174,239,.35)}
 footer{margin-top:140px;padding:50px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
 footer .row{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center}
 footer .fl{display:flex;gap:22px;flex-wrap:wrap}
@@ -191,6 +192,12 @@ footer a:hover{color:var(--text)}
     <img class="shot" id="hshot" src="img/color-applied.png" alt="BenchTOP Auto Color grading four interview shots, with log and graded halves side by side">
   </div>
 </header>
+
+<section id="see"><div class="wrap">
+  <div class="label" style="margin-bottom:14px">Silence Cutter</div>
+  <h2>Dead air out. <em>Timeline intact.</em></h2>
+  <div class="anim" data-anim="silence"></div>
+</div></section>
 
 <section id="color"><div class="wrap">
   <div class="label" style="margin-bottom:14px">Auto Color</div>
@@ -276,6 +283,7 @@ footer a:hover{color:var(--text)}
   <div class="fl"><a href="https://github.com/cinegach/benchtop">GitHub</a><a href="https://github.com/cinegach/benchtop/blob/main/LICENSE">MIT License</a><a href="https://github.com/cinegach/benchtop/blob/main/MODEL_LICENSE.md">Model License</a><a href="https://github.com/cinegach/benchtop/blob/main/CONTRIBUTING.md">Contribute</a></div>
 </div></footer>
 
+<script src="anim.js" defer></script>
 <script>
 // mark
 fetch("img/icon-small.svg").then(r=>r.text()).then(t=>{const m=document.getElementById("mk");m.innerHTML=t.replace(/viewBox="0 0 1024 1024"[^>]*>/,'viewBox="100 100 824 824" width="30" height="30">');}).catch(()=>{});
