@@ -108,7 +108,8 @@
     };
     return {
       move(fx, fy, z, ms = 2000) { const to = tf(fx, fy, z); c.animate([{ transform: cur }, { transform: to }], { duration: ms, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" }); cur = to; },
-      reset() { cur = "translate(0px,0px) scale(1)"; c.getAnimations().forEach((a) => a.cancel()); },
+      pan(fx, fy, z) { const to = tf(fx, fy, z); c.getAnimations().forEach((a) => a.cancel()); c.style.transform = to; cur = to; },
+      reset() { c.style.transform = ""; cur = "translate(0px,0px) scale(1)"; c.getAnimations().forEach((a) => a.cancel()); },
     };
   }
 
@@ -131,7 +132,7 @@
       <div class="ed-track v" style="top:62px"><div class="ed-head">V1</div><div class="ed-lane"></div></div>
       <div class="ed-track a" style="top:170px"><div class="ed-head">A1</div><div class="ed-lane"><i class="sweep"></i></div></div>
       <i class="playhead"></i>`;
-    st.insertAdjacentHTML("beforeend", `
+    st.querySelector(".cam").insertAdjacentHTML("beforeend", `
       <div class="bt-card">
         <div class="bt-h"><img src="img/wordmark-solid.svg" alt="BenchTOP"><span class="t">Live · Studio</span></div>
         <div class="bt-title">Silence Cutter</div>
@@ -184,11 +185,11 @@
       q(".bt-toast").classList.remove("on");
       cam.reset();
       await sleep(600);
-      cam.move(1060, 200, 1.32, 1900);                      // push in on the BenchTOP panel
+      cam.move(1060, 200, 1.4, 1100);                      // push in on the BenchTOP panel
       // Analyze: sweep across, pauses light up as it passes
       await cur.to(btnA.offsetLeft + q(".bt-card").offsetLeft + 80, q(".bt-card").offsetTop + btnA.offsetTop + 22);
       await cur.click(btnA);
-      cam.move(560, 560, 1.38, 1700);                       // glide down to the audio as it scans
+      cam.move(96 + laneW * 0.25, 560, 1.5, 1000);                       // glide down to the audio as it scans
       await sleep(500);
       sweep.style.opacity = 1;
       const dur = 2200, t0 = performance.now();
@@ -198,6 +199,7 @@
           let acc = 0, n = 0;
           segs.forEach((s) => { const w = (s.d / total) * laneW; if (s.silent && acc + w / 2 < x && !s.pair[0].classList.contains("hit")) { s.pair.forEach((p) => p.classList.add("hit")); } if (s.silent && s.pair[0].classList.contains("hit")) n++; acc += w; });
           q('[data-k="cuts"]').textContent = n;
+          if (k > 0.25) cam.pan(96 + x, 560, 1.5);
           k < 1 ? requestAnimationFrame(f) : res();
         };
         requestAnimationFrame(f);
@@ -205,17 +207,17 @@
       sweep.style.opacity = 0;
       count(q('[data-k="rm"]'), removed, 700, mmss);
       count(q('[data-k="len"]'), removed, 700, (v) => mins(total - v));
-      cam.move(1060, 230, 1.28, 1500);                      // back up to the numbers
-      await sleep(1500);
+      cam.move(1060, 230, 1.4, 1000);                      // back up to the numbers
+      await sleep(900);
       // Cut: pauses close, the timeline ripples, a new timeline appears
       await cur.to(q(".bt-card").offsetLeft + btnC.offsetLeft + 90, q(".bt-card").offsetTop + btnC.offsetTop + 22, 600);
       await cur.click(btnC);
-      cam.move(470, 560, 1.42, 1600);                       // down to watch the timeline close up
+      cam.move(420, 560, 1.5, 1000);                       // down to watch the timeline close up
       await sleep(350);
       tl.querySelector(".ed-tabs").innerHTML = `<span class="ed-tab">Interview Assembly v3</span><span class="ed-tab on" style="animation:btin .6s ${SPRING}">Interview Assembly v3 - Cut</span>`;
       pauses.forEach((s, i) => setTimeout(() => s.pair.forEach((p) => (p.style.width = "0%")), i * 90));
       await sleep(pauses.length * 90 + 900);
-      cam.move(640, 360, 1, 2200);                          // pull back to the whole edit
+      cam.move(640, 360, 1, 1300);                          // pull back to the whole edit
       q(".bt-toast").classList.add("on");
       await cur.to(1180, 680, 900);
       // play the result
