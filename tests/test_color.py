@@ -228,6 +228,29 @@ def test_studio_without_template_uses_one_lut_per_shot(tmp_path):
 
 
 @needs_ffmpeg
+def test_studio_writes_luts_where_resolve_reads_them(tmp_path, monkeypatch):
+    # real Resolve refuses a LUT outside its LUT folders; the mock does the same when this is set
+    root = tmp_path / "ResolveLUT"
+    root.mkdir()
+    monkeypatch.setenv("BENCHTOP_RESOLVE_LUT_DIR", str(root))
+    resolve, tl, _ = _studio(tmp_path)
+    out = tools.run("color", _Live(resolve), "apply", {}, Job("color", "apply"))
+    assert out["applied"] == 2 and out["failed"] == 0
+    lut = tl.tracks["video"][1][0].versions["Benchtop Auto Color"]["graph"].luts[1]
+    assert lut.startswith(str(root / "Benchtop"))
+
+
+@needs_ffmpeg
+def test_studio_reports_shots_resolve_refused(tmp_path, monkeypatch):
+    monkeypatch.setenv("BENCHTOP_RESOLVE_LUT_DIR", str(tmp_path / "elsewhere"))   # a folder that doesn't exist
+    from benchtop.resolve_bridge import Live as ResolveLink
+    monkeypatch.setattr(ResolveLink, "lut_root", staticmethod(lambda: None))
+    resolve, tl, _ = _studio(tmp_path)
+    out = tools.run("color", _Live(resolve), "apply", {}, Job("color", "apply"))
+    assert out["failed"] == 2 and out["applied"] == 0 and "didn't take the grade" in out["warnings"][0]
+
+
+@needs_ffmpeg
 def test_free_mode_exports_luts_ccc_and_report(tmp_path):
     a = _log_clip(str(tmp_path / "A001.mov"), -0.5, (1.1, 1, 0.9), "S-Log3 S-Gamut3.Cine")
     src = str(tmp_path / "edit.fcpxml")

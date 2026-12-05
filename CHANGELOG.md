@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Auto Color in Resolve Studio: LUTs are now written to Resolve's own LUT folder and the list is refreshed before they're set, because Resolve silently refuses LUTs anywhere else. Each grade is read back, and shots Resolve refused are reported instead of counted as graded. Found in the first test on Resolve Studio 21.
 - Auto Color shot cards: drag across a frame to wipe between the camera log as shot and the grade, clear exposure, balance and contrast readouts, short camera names, shot and scene labels. Demo project uses photographic sample footage.
 - Auto Color exposes low key shots for the key-lit subject instead of the frame average, so moody interviews keep their shadows. The gamut check now compares against the source.
 - Contributing: credit and free supporter builds for every contributor, cash bounties on labeled issues, camera and footage issue forms, the BenchTOP Community Model License for Auto Color's future trained models, and the Footage Contribution Release.

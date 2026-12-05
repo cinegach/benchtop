@@ -186,18 +186,21 @@ def _apply_live(session, c: dict, job: Job) -> dict:
     live = session.live
     working = c["params"]["working"]
     managed = live.color_managed()
-    luts = os.path.join(_work_dir(c["timeline"].name), "luts")
+    # Resolve only applies LUTs that sit in its own LUT folder, so they are written there when it can be.
+    root = live.lut_root() if hasattr(live, "lut_root") else None
+    luts = os.path.join(root, "Benchtop", _safe(c["timeline"].name)) if root else os.path.join(_work_dir(c["timeline"].name), "luts")
     os.makedirs(luts, exist_ok=True)
     out_lut = None if managed else build.output_lut(os.path.join(luts, f"Output_Rec709_{working}.cube"), working)
     input_cache: Dict[str, str] = {}
-    done, labeled, single = [], 0, 0
+    done, labeled, single, failed = [], 0, 0, []
     warnings: List[str] = []
     if managed:
         warnings.append("This project uses Resolve color management, so Auto Color left the input and output transforms "
                         "to Resolve. Set each camera's input color space in the media pool.")
     shots = [s for s in c["shots"] if s.key in c["grades"]]
-    for i, s in enumerate(shots):
-        job.update(0.05 + 0.9 * i / max(1, len(shots)), f"Grading {s.name}")
+    # 1. write every LUT, then have Resolve rescan its LUT folder before anything is set
+    plans = {}
+    for s in shots:
         g = c["grades"][s.key]
         cam_key = f"{g.curve}_{g.gamut}_{working}"
         if not managed and cam_key not in input_cache:
@@ -208,18 +211,29 @@ def _apply_live(session, c: dict, job: Job) -> dict:
         if not template:
             plan["fallback_lut"] = build.full_lut(os.path.join(luts, f"{_safe(s.key)}.cube"), g) if not managed else None
             plan["fallback_cdl"] = g.chain()
-        res = live.apply_auto_color(s.clip.ref, plan)  # type: ignore[attr-defined]
+        plans[s.key] = plan
+    live.refresh_luts()
+    # 2. apply, and check that each grade actually landed
+    for i, s in enumerate(shots):
+        job.update(0.05 + 0.9 * i / max(1, len(shots)), f"Grading {s.name}")
+        res = live.apply_auto_color(s.clip.ref, plans[s.key])  # type: ignore[attr-defined]
+        if not res.get("ok", True):
+            failed.append(s.name)
+            continue
         if res.get("labeled"):
             labeled += 1
         else:
             single += 1
         done.append({"key": s.key, "name": s.name, **res})
-    live.refresh_luts()
+    if failed:
+        where = "Resolve's LUT folder" if root else "a folder Resolve doesn't read LUTs from"
+        warnings.insert(0, f"Resolve didn't take the grade on {len(failed)} shot{'s' if len(failed) != 1 else ''} "
+                           f"({', '.join(failed[:3])}{'…' if len(failed) > 3 else ''}). The LUTs are in {where}: {luts}")
     if single and not labeled:
         warnings.append("No labeled template installed, so each shot got one LUT on one node. Install the template to get "
                         "separate BALANCE, CONTRAST and MATCH nodes.")
     report = _write_report(os.path.join(_work_dir(c["timeline"].name), "report"), c)
-    return {"timeline": c["timeline"].name, "applied": len(done), "labeled": labeled, "singleNode": single,
+    return {"timeline": c["timeline"].name, "applied": len(done), "failed": len(failed), "labeled": labeled, "singleNode": single,
             "version": VERSION_NAME, "warnings": warnings, "wrote": report, "kind": "folder", "shots": done}
 
 

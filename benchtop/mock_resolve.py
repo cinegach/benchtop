@@ -46,8 +46,14 @@ class MockGraph:
     def SetLUT(self, i, path):
         if not (1 <= i <= len(self.labels)) or not os.path.isfile(path):
             return False
+        root = os.environ.get("BENCHTOP_RESOLVE_LUT_DIR")
+        if root and not os.path.abspath(path).startswith(os.path.abspath(root) + os.sep):
+            return False   # real Resolve refuses LUTs outside its LUT folders
         self.luts[i] = path
         return True
+
+    def GetLUT(self, i):
+        return self.luts.get(i, "") if isinstance(self.luts, dict) else ""
 
     def ApplyGradeFromDRX(self, path, mode=0):
         try:

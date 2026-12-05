@@ -267,6 +267,23 @@ class Live:
             return False
         return "managed" in mode.lower() or "aces" in mode.lower()
 
+    @staticmethod
+    def lut_root() -> Optional[str]:
+        """Resolve's master LUT folder. Resolve only applies LUTs from here (or its custom LUT paths)."""
+        env = os.environ.get("BENCHTOP_RESOLVE_LUT_DIR")
+        if env:
+            return env
+        system = platform.system()
+        if system == "Darwin":
+            d = "/Library/Application Support/Blackmagic Design/DaVinci Resolve/LUT"
+        elif system == "Windows":
+            d = os.path.join(os.environ.get("PROGRAMDATA", r"C:\ProgramData"), "Blackmagic Design", "DaVinci Resolve", "Support", "LUT")
+        else:
+            d = "/opt/resolve/LUT"
+            if not os.path.isdir(d):
+                d = os.path.expanduser("~/.local/share/DaVinciResolve/LUT")
+        return d if os.path.isdir(d) and os.access(d, os.W_OK) else None
+
     def refresh_luts(self) -> None:
         try:
             self.project.RefreshLUTList()
@@ -301,19 +318,26 @@ class Live:
                 for label, cdl in plan.get("cdls", {}).items():
                     if label in labels and _call(item, "SetCDL", cdl.resolve_args(labels[label])):
                         set_ok += 1
+                lut_ok = True
                 for label, path in plan.get("luts", {}).items():
                     if path and label in labels:
-                        if not _call(graph, "SetLUT", labels[label], path):
-                            _call(item, "SetLUT", labels[label], path)
-                return {"labeled": True, "nodes": len(labels), "cdls": set_ok}
+                        lut_ok = self._set_lut(item, graph, labels[label], path) and lut_ok
+                return {"labeled": True, "nodes": len(labels), "cdls": set_ok, "ok": lut_ok}
         # no template: one node carries the whole thing
         lut = plan.get("fallback_lut")
+        ok = True
         if lut:
-            if not (graph is not None and _call(graph, "SetLUT", 1, lut)):
-                _call(item, "SetLUT", 1, lut)
+            ok = self._set_lut(item, graph, 1, lut)
         elif plan.get("fallback_cdl") is not None:
-            _call(item, "SetCDL", plan["fallback_cdl"].resolve_args(1))
-        return {"labeled": False, "nodes": 1}
+            ok = bool(_call(item, "SetCDL", plan["fallback_cdl"].resolve_args(1)))
+        return {"labeled": False, "nodes": 1, "ok": ok}
+
+    @staticmethod
+    def _set_lut(item, graph, node: int, path: str) -> bool:
+        """Set a LUT and read it back: Resolve returns False, or silently keeps nothing, for a LUT outside its LUT folders."""
+        if graph is not None and _call(graph, "SetLUT", node, path):
+            return bool(_call(graph, "GetLUT", node)) if hasattr(graph, "GetLUT") else True
+        return bool(_call(item, "SetLUT", node, path))
 
     # ------------------------------------------------------------------ rendering
     def render_range(self, name: str, target_dir: str, mark_in: int, mark_out: int, fmt: str, codec: str,
