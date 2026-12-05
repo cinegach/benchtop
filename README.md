@@ -11,7 +11,7 @@
 Benchtop is one app with five tools for the jobs editors either pay a monthly plugin for or do by hand:
 
 - **Silence and filler cutter.** Finds dead air (and "um", "uh") in your dialogue and builds a tightened timeline. Your original timeline is never touched.
-- **VFX pull list.** Turns markers into shot codes, source timecode with handles, a CSV, an EDL, a printable pull sheet with thumbnails, and the plates.
+- **Shot Puller.** Turns markers into shot codes, source timecode with handles, a CSV, an EDL, a printable pull sheet with thumbnails, and the plates.
 - **Deliverables pack.** One master in. Web, vertical, 4:5, square, review copy, WAV, MP3 and a poster frame out, all named the same way.
 - **Media doctor.** Finds offline media, tells you which drive isn't plugged in, searches your folders, and relinks.
 - **Auto Color** (preview). Reads each shot's camera and log curve, balances and matches it, and checks it before you see it, on nodes labeled by what they do.
@@ -55,9 +55,9 @@ Website: **[cinegach.github.io/benchtop](https://cinegach.github.io/benchtop)**
 - Filler words use an on-device speech engine ([faster-whisper](https://github.com/SYSTRAN/faster-whisper), about 145 MB, downloaded once from Settings). No audio leaves your machine.
 - Keeps source timecode, handles clips whose frame rate differs from the timeline, and works with both `endFrame` conventions Resolve has shipped.
 
-### VFX pull list
+### Shot Puller
 
-<img src="docs/images/vfx.png" alt="VFX Pull with shot thumbnails" width="100%">
+<img src="docs/images/vfx.png" alt="Shot Puller with shot thumbnails" width="100%">
 
 - Shots from markers of one color, a clip color, or a dedicated VFX track.
 - Shot codes you control: prefix, start, step, digits (`SH010`, `SH020`, ...).

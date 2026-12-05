@@ -6,7 +6,7 @@ from . import autocolor, deliver, doctor, silence, vfx_pull
 
 TOOLS = {
     "silence": {"module": silence, "title": "Silence Cutter", "actions": ["analyze", "apply"]},
-    "vfx": {"module": vfx_pull, "title": "VFX Pull", "actions": ["analyze", "apply"]},
+    "vfx": {"module": vfx_pull, "title": "Shot Puller", "actions": ["analyze", "apply"]},
     "deliver": {"module": deliver, "title": "Deliverables", "actions": ["analyze", "apply"]},
     "doctor": {"module": doctor, "title": "Media Doctor", "actions": ["scan", "apply"]},
     "color": {"module": autocolor, "title": "Auto Color", "actions": ["analyze", "apply"]},

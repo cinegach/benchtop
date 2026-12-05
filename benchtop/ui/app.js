@@ -154,7 +154,7 @@
     },
 
     vfx: {
-      title: "VFX Pull",
+      title: "Shot Puller",
       view() {
         const S = state.vfx, p = S.p, r = S.result;
         const colors = (r && r.markerColors) || {};

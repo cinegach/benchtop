@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BenchTOP · The free toolkit for DaVinci Resolve</title>
-<meta name="description" content="Cut silences, pull VFX plates, build deliverables, fix media and auto-grade log footage. Free and open source for DaVinci Resolve Studio and Free.">
+<meta name="description" content="Cut silences, pull shots and plates, build deliverables, fix media and auto-grade log footage. Free and open source for DaVinci Resolve Studio and Free.">
 <meta property="og:title" content="BenchTOP · The free toolkit for DaVinci Resolve">
-<meta property="og:description" content="Silence cutter, VFX pull list, deliverables, media doctor and Auto Color. Free, MIT licensed.">
+<meta property="og:description" content="Silence cutter, shot puller, deliverables, media doctor and Auto Color. Free, MIT licensed.">
 <meta property="og:image" content="img/social-preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
@@ -25,11 +25,11 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;background:var(--bg)}
-body{font-family:Outfit,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-size:18px;font-family:Outfit,system-ui,sans-serif;color:var(--text);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
-.wrap{width:min(1200px,calc(100% - 48px));margin:0 auto}
-.label{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.wrap{width:min(1280px,calc(100% - 48px));margin:0 auto}
+.label{font-size:14.2px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
 .mono{font-family:var(--mono)}
 
 /* nav */
@@ -41,9 +41,9 @@ nav{position:fixed;inset:16px 0 auto;z-index:20;display:flex;justify-content:cen
 .brand .mk{width:30px;height:30px;border-radius:8px;overflow:hidden}
 .brand .wm{height:15px;width:auto}
 .links{display:flex;gap:4px}
-.links a{font-size:14.5px;color:var(--dim);padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
+.links a{font-size:17.1px;color:var(--dim);padding:8px 12px;border-radius:999px;transition:color .2s,background .2s}
 .links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
-.btn{display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:15px;padding:11px 20px;border-radius:999px;
+.btn{display:inline-flex;align-items:center;gap:10px;font-weight:500;font-size:17.7px;padding:11px 20px;border-radius:999px;
   transition:transform .35s var(--spring),box-shadow .3s,background .2s,border-color .2s;white-space:nowrap}
 .btn:hover{transform:translateY(-1px) scale(1.02)}
 .btn:active{transform:scale(.98)}
@@ -52,7 +52,7 @@ nav{position:fixed;inset:16px 0 auto;z-index:20;display:flex;justify-content:cen
 .btn.ghost{border:1px solid var(--line2);background:rgba(255,255,255,.03)}
 .btn.ghost:hover{border-color:rgba(95,210,255,.5);background:rgba(0,174,239,.08)}
 .btn svg{width:17px;height:17px}
-.bar .btn{padding:9px 16px;font-size:14px}
+.bar .btn{padding:9px 16px;font-size:16.5px}
 
 /* hero */
 .hero{position:relative;padding:150px 0 40px;text-align:center;overflow:hidden}
@@ -64,18 +64,18 @@ nav{position:fixed;inset:16px 0 auto;z-index:20;display:flex;justify-content:cen
 h1{font-size:clamp(40px,6.2vw,76px);font-weight:600;letter-spacing:-.035em;line-height:1.02}
 h1 em{font-style:normal;background:linear-gradient(100deg,#9eeaff,#00aeef 55%,#0a74c9);-webkit-background-clip:text;background-clip:text;color:transparent}
 .chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:30px 0 34px}
-.chip{font-size:13.5px;color:var(--dim);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
+.chip{font-size:15.9px;color:var(--dim);padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
 .chip b{color:var(--text);font-weight:500}
 .ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.ctas .btn{padding:14px 24px;font-size:16px}
+.ctas .btn{padding:14px 24px;font-size:18.9px}
 .shot{margin:70px auto 0;width:min(1180px,100%);border-radius:22px;overflow:hidden;border:1px solid var(--line2);
   box-shadow:0 60px 140px -40px rgba(0,0,0,.95),0 0 0 1px rgba(0,174,239,.1),0 -20px 120px -40px rgba(0,174,239,.35);
   transform:perspective(2400px) rotateX(8deg);transform-origin:center top;transition:transform 1s var(--ease)}
 .shot.flat{transform:none}
 
 /* sections */
-section{padding:130px 0 0}
-h2{font-size:clamp(32px,4.4vw,54px);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin-bottom:44px}
+section{padding:150px 0 0}
+h2{font-size:clamp(40px,5.6vw,76px);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin-bottom:44px}
 h2 em{font-style:normal;color:var(--hi)}
 
 /* wipe */
@@ -88,7 +88,7 @@ h2 em{font-style:normal;color:var(--hi)}
   background:rgba(8,10,18,.55);border:2px solid #fff;backdrop-filter:blur(8px);display:grid;place-items:center;transition:transform .4s var(--spring)}
 .wipe:hover .knob{transform:scale(1.08)}
 .wipe .knob svg{width:20px;height:20px}
-.wipe .tag{position:absolute;bottom:18px;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);pointer-events:none}
+.wipe .tag{position:absolute;bottom:18px;font-size:14.2px;letter-spacing:.16em;text-transform:uppercase;padding:6px 12px;border-radius:999px;background:rgba(0,0,0,.5);backdrop-filter:blur(8px);pointer-events:none}
 .wipe .tag.l{left:18px}.wipe .tag.r{right:18px;color:var(--hi)}
 .thumbs{display:flex;gap:10px;margin-top:14px}
 .thumbs button{all:unset;cursor:pointer;width:120px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line);opacity:.55;transition:opacity .2s,border-color .2s,transform .35s var(--spring)}
@@ -97,11 +97,11 @@ h2 em{font-style:normal;color:var(--hi)}
 .thumbs img{width:100%;height:100%;object-fit:cover}
 .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:26px}
 .fact{padding:22px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
-.fact .n{font-size:40px;font-weight:600;letter-spacing:-.03em}
-.fact .n small{font-size:18px;color:var(--dim);font-weight:500}
-.fact p{color:var(--dim);font-size:14.5px;margin-top:6px;line-height:1.45}
+.fact .n{font-size:47.2px;font-weight:600;letter-spacing:-.03em}
+.fact .n small{font-size:21.2px;color:var(--dim);font-weight:500}
+.fact p{color:var(--dim);font-size:17.1px;margin-top:6px;line-height:1.45}
 .nodes{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
-.nodes span{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;padding:8px 10px;border-radius:9px;border:1px solid var(--line);color:var(--dim)}
+.nodes span{font-family:var(--mono);font-size:13.6px;letter-spacing:.06em;padding:8px 10px;border-radius:9px;border:1px solid var(--line);color:var(--dim)}
 .nodes span.on{color:var(--hi);border-color:rgba(0,174,239,.45);background:rgba(0,174,239,.08)}
 
 /* tools */
@@ -113,17 +113,17 @@ h2 em{font-style:normal;color:var(--hi)}
 .tool .pic img{width:100%;height:100%;object-fit:cover;object-position:top left;transition:transform .8s var(--ease)}
 .tool:hover .pic img{transform:scale(1.03)}
 .tool .tx{padding:20px 22px 24px}
-.tool h3{font-size:21px;font-weight:600;letter-spacing:-.01em}
-.tool p{color:var(--dim);font-size:15px;line-height:1.5;margin-top:6px}
+.tool h3{font-size:24.8px;font-weight:600;letter-spacing:-.01em}
+.tool p{color:var(--dim);font-size:17.7px;line-height:1.5;margin-top:6px}
 
 /* modes */
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .mode{padding:32px;border-radius:22px;background:var(--panel);border:1px solid var(--line)}
-.mode .k{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.1em;padding:5px 10px;border-radius:999px;border:1px solid rgba(0,174,239,.4);color:var(--hi);margin-bottom:18px}
-.mode h3{font-size:26px;font-weight:600;letter-spacing:-.02em}
+.mode .k{display:inline-block;font-family:var(--mono);font-size:14.2px;letter-spacing:.1em;padding:5px 10px;border-radius:999px;border:1px solid rgba(0,174,239,.4);color:var(--hi);margin-bottom:18px}
+.mode h3{font-size:30.7px;font-weight:600;letter-spacing:-.02em}
 .mode ol{list-style:none;margin-top:18px;display:grid;gap:12px;counter-reset:s}
-.mode li{counter-increment:s;display:flex;gap:14px;color:#c9cfd9;font-size:15.5px;line-height:1.45}
-.mode li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:12.5px;color:var(--accent);padding-top:3px}
+.mode li{counter-increment:s;display:flex;gap:14px;color:#c9cfd9;font-size:18.3px;line-height:1.45}
+.mode li::before{content:counter(s,decimal-leading-zero);font-family:var(--mono);font-size:14.8px;color:var(--accent);padding-top:3px}
 
 /* community */
 .comm{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
@@ -131,9 +131,9 @@ h2 em{font-style:normal;color:var(--hi)}
 a.card:hover{border-color:rgba(95,210,255,.4);transform:translateY(-3px)}
 .card .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(0,174,239,.1);border:1px solid rgba(0,174,239,.3);margin-bottom:20px}
 .card .ic svg{width:22px;height:22px;stroke:var(--hi)}
-.card h3{font-size:21px;font-weight:600}
-.card p{color:var(--dim);font-size:15px;line-height:1.5;margin-top:8px;flex:1}
-.card .go{margin-top:20px;font-size:14.5px;color:var(--hi);display:flex;align-items:center;gap:6px}
+.card h3{font-size:24.8px;font-weight:600}
+.card p{color:var(--dim);font-size:17.7px;line-height:1.5;margin-top:8px;flex:1}
+.card .go{margin-top:20px;font-size:17.1px;color:var(--hi);display:flex;align-items:center;gap:6px}
 .card .go svg{width:15px;height:15px;transition:transform .35s var(--spring)}
 a.card:hover .go svg{transform:translateX(4px)}
 .perks{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
@@ -142,16 +142,16 @@ a.card:hover .go svg{transform:translateX(4px)}
 .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .plan{padding:30px;border-radius:22px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column}
 .plan.main{background:linear-gradient(180deg,rgba(0,174,239,.12),rgba(0,174,239,.02));border-color:rgba(0,174,239,.4)}
-.plan .price{font-size:46px;font-weight:600;letter-spacing:-.03em;margin:14px 0 4px}
-.plan .price small{font-size:16px;color:var(--dim);font-weight:500}
+.plan .price{font-size:54.3px;font-weight:600;letter-spacing:-.03em;margin:14px 0 4px}
+.plan .price small{font-size:18.9px;color:var(--dim);font-weight:500}
 .plan ul{list-style:none;display:grid;gap:10px;margin:18px 0 26px;flex:1}
-.plan li{display:flex;gap:10px;font-size:15px;color:#c9cfd9;line-height:1.4}
+.plan li{display:flex;gap:10px;font-size:17.7px;color:#c9cfd9;line-height:1.4}
 .plan li::before{content:"";flex:none;width:16px;height:16px;margin-top:2px;border-radius:50%;background:radial-gradient(circle,var(--accent) 3px,transparent 4px),rgba(0,174,239,.12)}
 .plan .btn{justify-content:center}
-.soon{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--hi);border:1px solid rgba(0,174,239,.35);padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.soon{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--hi);border:1px solid rgba(0,174,239,.35);padding:3px 8px;border-radius:999px;margin-left:8px;vertical-align:middle}
 
 .anim{position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 40px 120px -40px rgba(0,0,0,.9),0 0 80px -40px rgba(0,174,239,.35)}
-footer{margin-top:140px;padding:50px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:14px}
+footer{margin-top:140px;padding:50px 0 60px;border-top:1px solid var(--line);color:var(--dim);font-size:16.5px}
 footer .row{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;align-items:center}
 footer .fl{display:flex;gap:22px;flex-wrap:wrap}
 footer a:hover{color:var(--text)}
@@ -164,13 +164,27 @@ footer a:hover{color:var(--text)}
   .shot{transform:none}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+.prod{margin-bottom:12px}
+.prod .name{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.prod .name i{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(0,174,239,.1);border:1px solid rgba(0,174,239,.35)}
+.prod .name svg{width:24px;height:24px;stroke:var(--hi);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.prod .name span{font-size:22px;font-weight:500;letter-spacing:.02em;color:var(--hi)}
+.prod h2{margin-bottom:18px}
+.lead{font-size:24px;line-height:1.45;color:#c4cad6;max-width:46ch;margin-bottom:44px}
+.split{display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:center}
+.split.rev{grid-template-columns:7fr 5fr}.split.rev .tx{order:2}
+.split .lead{margin-bottom:0}
+.split .pic{border-radius:22px;overflow:hidden;border:1px solid var(--line2);box-shadow:0 40px 120px -40px rgba(0,0,0,.9),0 0 80px -40px rgba(0,174,239,.3)}
+.split .pic img{width:100%}
+@media (max-width:900px){.split,.split.rev{grid-template-columns:1fr;gap:28px}.split.rev .tx{order:0}}
 </style>
 </head>
 <body>
 
 <nav><div class="bar">
   <a class="brand" href="#top"><span class="mk" id="mk"></span><img class="wm" src="img/wordmark-solid.svg" alt="BenchTOP"></a>
-  <div class="links"><a href="#color">Auto Color</a><a href="#tools">Tools</a><a href="#community">Community</a><a href="#free">Pricing</a></div>
+  <div class="links"><a href="#color">Auto Color</a><a href="#tools">Shot Puller</a><a href="#deliver">Deliverables</a><a href="#doctor">Media Doctor</a><a href="#community">Community</a><a href="#free">Pricing</a></div>
   <a class="btn primary dl" href="https://github.com/cinegach/benchtop">Get BenchTOP</a>
 </div></nav>
 
@@ -194,14 +208,12 @@ footer a:hover{color:var(--text)}
 </header>
 
 <section id="see"><div class="wrap">
-  <div class="label" style="margin-bottom:14px">Silence Cutter</div>
-  <h2>Dead air out. <em>Timeline intact.</em></h2>
+  <div class="prod"><div class="name"><i><svg viewBox="0 0 24 24"><path d="M3 12h2m3-5v10m4-8v6m4-9v12m4-7h2"/></svg></i><span>Silence Cutter</span></div><h2>Dead air out. <em>Timeline intact.</em></h2></div>
   <div class="anim" data-anim="silence"></div>
 </div></section>
 
 <section id="color"><div class="wrap">
-  <div class="label" style="margin-bottom:14px">Auto Color</div>
-  <h2>Log in. <em>Graded</em> out.</h2>
+  <div class="prod"><div class="name"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16" opacity=".5"/></svg></i><span>Auto Color</span></div><h2>Log in. <em>Graded</em> out.</h2></div>
   <div class="wipe" id="wipe" style="--x:50%">
     <img class="graded" id="wg" src="img/closeup-graded.jpg" alt="Graded">
     <img class="log" id="wl" src="img/closeup-log.jpg" alt="Sony S-Log3 as shot">
@@ -223,15 +235,16 @@ footer a:hover{color:var(--text)}
 </div></section>
 
 <section id="tools"><div class="wrap">
-  <div class="label" style="margin-bottom:14px">Five tools, one window</div>
-  <h2>The busywork, <em>handled.</em></h2>
-  <div class="tools">
-    <div class="tool wide"><div class="pic"><img loading="lazy" src="img/silence.png" alt="Silence Cutter"></div><div class="tx"><h3>Silence Cutter</h3><p>Reads your room tone, shows every cut on the waveform, and builds a cut timeline next to your edit. Filler words too, on your machine.</p></div></div>
-    <div class="tool wide"><div class="pic"><img loading="lazy" src="img/vfx-shots.png" alt="VFX Pull"></div><div class="tx"><h3>VFX Pull</h3><p>Markers in, shot codes out: pull list, EDL, a printable sheet with thumbnails, and ProRes 4444 or EXR plates.</p></div></div>
-    <div class="tool"><div class="pic"><img loading="lazy" src="img/deliver-plan.png" alt="Deliverables"></div><div class="tx"><h3>Deliverables</h3><p>Web, 9:16, 4:5, square, review copy, WAV, MP3 and poster frame, all on one naming pattern.</p></div></div>
-    <div class="tool"><div class="pic"><img loading="lazy" src="img/doctor.png" alt="Media Doctor"></div><div class="tx"><h3>Media Doctor</h3><p>Names the drive that isn't connected, then relinks offline media to the right copy.</p></div></div>
-    <div class="tool"><div class="pic"><img loading="lazy" src="img/color.png" alt="Auto Color"></div><div class="tx"><h3>Auto Color</h3><p>Balances, matches and checks every shot on its own version, so your grade stays one click away.</p></div></div>
-  </div>
+  <div class="prod"><div class="name"><i><svg viewBox="0 0 24 24"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="3"/></svg></i><span>Shot Puller</span></div><h2>Markers in. <em>Plates out.</em></h2></div>
+  <div class="split"><div class="tx"><p class="lead">Turns your markers into shot codes, then writes the pull list, the EDL, a printable sheet with thumbnails, and ProRes 4444 or EXR plates with handles.</p></div><div class="pic"><img loading="lazy" src="img/vfx-shots.png" alt="Shot Puller"></div></div>
+</div></section>
+<section id="deliver"><div class="wrap">
+  <div class="prod"><div class="name"><i><svg viewBox="0 0 24 24"><rect x="3" y="5" width="11" height="8" rx="1.5"/><rect x="16" y="3" width="5" height="9" rx="1.2"/><rect x="9" y="15" width="12" height="6" rx="1.2"/></svg></i><span>Deliverables</span></div><h2>One master. <em>Every format.</em></h2></div>
+  <div class="split rev"><div class="tx"><p class="lead">Web, 9:16, 4:5, square, review copy, WAV, MP3 and a poster frame, all on one naming pattern.</p></div><div class="pic"><img loading="lazy" src="img/deliver-plan.png" alt="Deliverables"></div></div>
+</div></section>
+<section id="doctor"><div class="wrap">
+  <div class="prod"><div class="name"><i><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/></svg></i><span>Media Doctor</span></div><h2>Offline media, <em>found.</em></h2></div>
+  <div class="split"><div class="tx"><p class="lead">Names the drive that isn't connected, then relinks offline media to the right copy.</p></div><div class="pic"><img loading="lazy" src="img/doctor.png" alt="Media Doctor"></div></div>
 </div></section>
 
 <section><div class="wrap">

@@ -232,7 +232,7 @@ def _write_sheet(path: str, title: str, tl: Timeline, p: dict, rows: List[dict],
       </tr>""")
     total = sum(r["frames"] for r in rows)
     doc = f"""<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>{e(title)} VFX Pull</title>
+<html lang="en"><head><meta charset="utf-8"><title>{e(title)} Pull Sheet</title>
 <style>
   :root {{ --bg:#07080c; --panel:#0f121a; --line:rgba(255,255,255,.08); --text:#e6e9ef; --dim:#8a93a3; --accent:#00aeef; }}
   * {{ box-sizing:border-box; }}
@@ -262,7 +262,7 @@ def _write_sheet(path: str, title: str, tl: Timeline, p: dict, rows: List[dict],
     tr {{ page-break-inside:avoid; }}
   }}
 </style></head><body>
-<h1>{e(title)} · VFX Pull</h1>
+<h1>{e(title)} · Pull Sheet</h1>
 <div class="meta"><b>{len(rows)}</b> shots &nbsp;·&nbsp; <b>{total}</b> cut frames &nbsp;·&nbsp; handles <b>{int(p['handles'])}</b>
  &nbsp;·&nbsp; {e(fps_label(tl.fps))} fps &nbsp;·&nbsp; {e(stamp)}{' &nbsp;·&nbsp; plates <b>' + str(len(plates)) + '</b>' if plates else ''}</div>
 <table>
