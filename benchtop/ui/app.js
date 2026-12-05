@@ -6,7 +6,7 @@
   const I = window.ICONS, ART = window.ART;
   const $ = (sel, el = document) => el.querySelector(sel);
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const REPO = "https://github.com/sshulgach/benchtop";
+  const REPO = "https://github.com/cinegach/benchtop";
 
   async function api(path, body) {
     const res = await fetch("/api/" + path, {

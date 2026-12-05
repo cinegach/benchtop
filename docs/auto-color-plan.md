@@ -153,4 +153,4 @@ How a milestone counts as done: on held-out projects, lower ΔE2000 to the real 
 - **Colorists:** rulebook entries, look templates, blind A/B testing.
 - **Camera owners:** test clips from log profiles not covered yet.
 
-Start in the [Auto Color issue](https://github.com/sshulgach/benchtop/issues?q=label%3Aauto-color).
+Start in the [Auto Color issue](https://github.com/cinegach/benchtop/issues?q=label%3Aauto-color).

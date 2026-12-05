@@ -28,8 +28,8 @@ fillers = ["faster-whisper>=1.0"]
 dev = ["pytest>=7", "playwright>=1.40", "ruff>=0.4", "colour-science>=0.4.4"]
 
 [project.urls]
-Homepage = "https://github.com/sshulgach/benchtop"
-Issues = "https://github.com/sshulgach/benchtop/issues"
+Homepage = "https://github.com/cinegach/benchtop"
+Issues = "https://github.com/cinegach/benchtop/issues"
 
 [project.scripts]
 benchtop = "benchtop.app:main"

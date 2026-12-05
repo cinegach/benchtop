@@ -5,7 +5,7 @@ labels: [auto-color, footage]
 body:
   - type: markdown
     attributes:
-      value: Read the [Footage Contribution Release](https://github.com/sshulgach/benchtop/blob/main/FOOTAGE_RELEASE.md) first. Once this issue is open, a maintainer replies with a private upload link. Don't attach footage here.
+      value: Read the [Footage Contribution Release](https://github.com/cinegach/benchtop/blob/main/FOOTAGE_RELEASE.md) first. Once this issue is open, a maintainer replies with a private upload link. Don't attach footage here.
   - type: input
     id: name
     attributes:

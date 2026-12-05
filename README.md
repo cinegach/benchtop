@@ -1,11 +1,11 @@
 <p align="center"><img src="docs/images/banner.png" alt="Benchtop: the free toolkit for DaVinci Resolve"></p>
 
 <p align="center">
-  <a href="https://github.com/sshulgach/benchtop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sshulgach/benchtop?color=00aeef&label=release"></a>
-  <a href="https://github.com/sshulgach/benchtop/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/sshulgach/benchtop/ci.yml?label=tests"></a>
+  <a href="https://github.com/cinegach/benchtop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/cinegach/benchtop?color=00aeef&label=release"></a>
+  <a href="https://github.com/cinegach/benchtop/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/cinegach/benchtop/ci.yml?label=tests"></a>
   <img alt="MIT license" src="https://img.shields.io/badge/license-MIT-00aeef">
   <img alt="macOS, Windows, Linux" src="https://img.shields.io/badge/macOS%20%C2%B7%20Windows%20%C2%B7%20Linux-1b1f2a">
-  <a href="https://github.com/sshulgach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img alt="Good first issues" src="https://img.shields.io/github/issues/sshulgach/benchtop/good%20first%20issue?color=4fe0a6&label=good%20first%20issues"></a>
+  <a href="https://github.com/cinegach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22"><img alt="Good first issues" src="https://img.shields.io/github/issues/cinegach/benchtop/good%20first%20issue?color=4fe0a6&label=good%20first%20issues"></a>
 </p>
 
 Benchtop is one app with five tools for the jobs editors either pay a monthly plugin for or do by hand:
@@ -24,7 +24,7 @@ It works live with **Resolve Studio**, and with **Resolve Free** through timelin
 
 | macOS | Windows | Linux |
 | --- | --- | --- |
-| [Apple silicon and Intel `.dmg`](https://github.com/sshulgach/benchtop/releases/latest) | [`BenchtopSetup.exe`](https://github.com/sshulgach/benchtop/releases/latest) | [`.tar.gz`](https://github.com/sshulgach/benchtop/releases/latest) |
+| [Apple silicon and Intel `.dmg`](https://github.com/cinegach/benchtop/releases/latest) | [`BenchtopSetup.exe`](https://github.com/cinegach/benchtop/releases/latest) | [`.tar.gz`](https://github.com/cinegach/benchtop/releases/latest) |
 
 ffmpeg comes inside the app. Nothing else to install.
 
@@ -122,7 +122,7 @@ ffmpeg comes inside the app. Nothing else to install.
 ## Run from source
 
 ```bash
-git clone https://github.com/sshulgach/benchtop && cd benchtop
+git clone https://github.com/cinegach/benchtop && cd benchtop
 pip install -e ".[window,dev]"      # add ,fillers for the filler engine
 python -m benchtop --demo               # sample project, no Resolve needed
 python -m benchtop                      # the real thing
@@ -131,9 +131,9 @@ pytest                              # needs ffmpeg on PATH
 
 ## Contributing
 
-A new tool is one Python module and one panel. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it, and demo mode means you don't need Resolve Studio to work on Benchtop. Issues labeled [good first issue](https://github.com/sshulgach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22) are scoped to an evening.
+A new tool is one Python module and one panel. [CONTRIBUTING.md](CONTRIBUTING.md) walks through it, and demo mode means you don't need Resolve Studio to work on Benchtop. Issues labeled [good first issue](https://github.com/cinegach/benchtop/issues?q=is%3Aopen+label%3A%22good+first+issue%22) are scoped to an evening.
 
-Auto Color's next step is a set of free Community Models trained on footage from the people who use it. [Add your camera](https://github.com/sshulgach/benchtop/issues/new?template=camera.yml) or [contribute footage](https://github.com/sshulgach/benchtop/issues/new?template=footage.yml); the [plan](docs/auto-color-plan.md) lists where ML engineers and colorists can help.
+Auto Color's next step is a set of free Community Models trained on footage from the people who use it. [Add your camera](https://github.com/cinegach/benchtop/issues/new?template=camera.yml) or [contribute footage](https://github.com/cinegach/benchtop/issues/new?template=footage.yml); the [plan](docs/auto-color-plan.md) lists where ML engineers and colorists can help.
 
 Every contributor gets credit here and free supporter builds for life. Issues labeled 💎 Bounty pay cash on merge.
 
