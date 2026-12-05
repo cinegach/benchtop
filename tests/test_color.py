@@ -273,3 +273,79 @@ def test_free_mode_exports_luts_ccc_and_report(tmp_path):
     edl = open(os.path.join(out, "AutoColor_CDL.edl")).read()
     assert "*ASC_SOP" in edl and "01:00:00:00" in edl
     assert os.path.exists(os.path.join(out, "report.html")) and os.path.exists(os.path.join(out, "How to apply.txt"))
+
+
+# ---------------------------------------------------------------------------- node trees
+from benchtop.color import trees as T  # noqa: E402
+
+
+def test_tree_choice_follows_what_is_in_frame():
+    rules = R.load()
+    assert T.choose(T.Content(skin=0.12), rules).id == "interview"
+    assert T.choose(T.Content(sky=0.3), rules).id == "exterior"
+    assert T.choose(T.Content(clipped=0.05), rules).id == "exterior"
+    assert T.choose(T.Content(), rules).id == "serial"
+
+
+def test_skin_node_pulls_toward_the_skin_line():
+    # a face that has gone green-yellow: Cb/Cr well off the 123 degree line
+    g = balance(_flat_shot(), R.load(), "davinci")
+    c = T.Content(skin=0.2, skin_cbcr=[-0.08, 0.02])
+    nodes = T.fill(T.TREES["interview"], None, g, c, R.load())
+    off = nodes["SKIN"]["cdl"].offset
+    # pulling toward the line here needs more red and less green
+    assert off[0] > 0 and off[1] < 0
+    assert all(abs(x) <= 0.25 * S.log_offset_per_stop("davinci") + 1e-9 for x in off)
+
+
+def test_every_correction_lands_on_its_own_node():
+    g = balance(_flat_shot(), R.load(), "davinci")
+    g.exposure_stops, g.wb_stops = 0.5, [0.2, 0.0, -0.2]
+    nodes = T.fill(T.TREES["serial"], None, g, T.Content(sat=0.10), R.load())
+    per = S.log_offset_per_stop("davinci")
+    assert np.allclose(nodes["EXPOSURE"]["cdl"].offset, [0.5 * per] * 3)
+    assert np.allclose(nodes["BALANCE"]["cdl"].offset, [0.2 * per, 0, -0.2 * per])
+    assert "off" in nodes["SAT"] and "off" in nodes["NR"]
+    classic = T.fill(T.CLASSIC, None, g, T.Content(), R.load())
+    assert np.allclose(classic["BALANCE"]["cdl"].offset, [0.7 * per, 0.5 * per, 0.3 * per])
+
+
+def _flat_shot():
+    cam = next(c for c in R.load()["camera"] if c["id"] == "sony-slog3-cine")
+    f = np.full((60, 80, 3), 0.42)
+    return ShotProfile(key="k", name="n", path="", camera=cam, frames=[f], thumb_frame=f)
+
+
+@needs_ffmpeg
+def test_studio_builds_each_shots_tree_node_by_node(tmp_path, monkeypatch):
+    from benchtop.tools import autocolor
+    tdir = tmp_path / "templates"
+    tdir.mkdir()
+    for t in T.TREES.values():
+        (tdir / t.template).write_text(json.dumps({"labels": t.labels()}))
+    monkeypatch.setenv("BENCHTOP_TEMPLATE_DIR", str(tdir))
+    monkeypatch.setattr(autocolor, "REVEAL_SECONDS", 0.001)
+    resolve, tl, _ = _studio(tmp_path)
+    sess = _Live(resolve)
+    res = tools.run("color", sess, "analyze", {}, Job("color", "analyze"))
+    assert all(s["tree"]["installed"] and s["tree"]["nodes"] for s in res["shots"])
+    job = Job("color", "apply")
+    seen = []
+    orig = job.update
+    job.update = lambda p, msg="": (seen.append(msg), orig(p, msg))[1]
+    out = tools.run("color", sess, "apply", {}, job)
+    assert out["applied"] == 2 and out["labeled"] == 2 and resolve.page == "color"
+    item = tl.tracks["video"][1][0]
+    tree = T.TREES[next(k for k, t in T.TREES.items() if t.name == out["shots"][0]["tree"])]
+    graph = item.versions["Benchtop Auto Color"]["graph"]
+    idx = {lab: i for i, lab in enumerate(tree.labels(), 1)}
+    cdls = item.versions["Benchtop Auto Color"]["cdl"]
+    assert idx["EXPOSURE"] in cdls and idx["BALANCE"] in cdls and idx["CONTRAST"] in cdls
+    assert set(graph.luts) == {idx["INPUT CST"], idx["OUTPUT CST"]}
+    # every node starts off, then they come on in tree order
+    first_on = [e for e in graph.log if e[0] == "enable"]
+    assert all(not e[2] for e in first_on[:len(idx)])
+    turned_on = [e[1] for e in first_on[len(idx):] if e[2]]
+    assert turned_on == sorted(turned_on)
+    assert graph.colors[idx["INPUT CST"]] == "Navy" and graph.colors[idx["BALANCE"]] == "Blue"
+    assert any("BALANCE" in m for m in seen)

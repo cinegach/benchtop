@@ -148,3 +148,21 @@ key_high = 0.70
 [[output]]
 id = "rec709-g24"
 label = "Rec.709 Gamma 2.4"
+
+# ----------------------------------------------------------------------------- node trees
+# Which tree a shot gets, and the fixed moves on its secondary nodes. See docs/node-trees.md.
+[trees]
+skin_min = 0.04          # share of the centre of frame that reads as skin -> Interview
+skin_max = 0.35          # more than this is brick, wood or warm light, not a face
+sky_over_skin = 0.25     # this much sky makes it an Exterior even with a face in it
+sky_min = 0.12           # share of the top third that reads as sky -> Exterior
+clip_min = 0.01          # share of pixels at display white -> Exterior
+target_chroma = 0.10     # SAT node aims the midtones' mean chroma here
+sat_min = 0.88
+sat_max = 1.25
+skin_pull = 0.6          # how far SKIN moves skin toward the skin line (0..1)
+skin_max_stops = 0.25
+bg_stops = -0.2          # BACKGROUND, outside the skin key
+bg_sat = 0.9
+vignette_stops = -0.33
+rolloff_slope = 0.8      # HIGHLIGHTS, above display white

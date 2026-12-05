@@ -22,7 +22,7 @@ import shutil
 from typing import Dict, List, Optional
 
 from .. import media
-from ..color import build, grade as G, qc as Q, rules as R
+from ..color import build, grade as G, qc as Q, rules as R, trees as T
 from ..color.cdl import edl_comments, write_ccc
 from ..color.perceive import ShotProfile, perceive
 from ..color.spaces import WORKING
@@ -36,7 +36,9 @@ DEFAULTS = {
     "match": True,
     "cameras": {},              # shot key or file path -> camera id, when you set one by hand
     "outputDir": "",
+    "watch": True,              # Studio: build each shot's nodes one at a time on the Color page
 }
+REVEAL_SECONDS = 0.45
 VERSION_NAME = "Benchtop Auto Color"
 TEMPLATE_NAMES = {"off": "Benchtop AC0.drx", "light": "Benchtop AC0 NR Light.drx", "medium": "Benchtop AC0 NR Medium.drx"}
 
@@ -62,6 +64,23 @@ def template_dirs() -> List[str]:
     if os.environ.get("BENCHTOP_TEMPLATE_DIR"):
         dirs.append(os.environ["BENCHTOP_TEMPLATE_DIR"])
     return dirs
+
+
+def find_tree_template(tree: "T.Tree") -> Optional[str]:
+    for d in reversed(template_dirs()):
+        p = os.path.join(d, tree.template)
+        if os.path.isfile(p):
+            return p
+    return None
+
+
+def tree_for(tp: dict, nr: str) -> tuple:
+    """The template to apply for a shot's tree, falling back to the classic nine nodes. (tree, path or None)"""
+    path = find_tree_template(tp["tree"])
+    if path:
+        return tp["tree"], path
+    classic = find_template(nr)
+    return (T.CLASSIC, classic) if classic else (tp["tree"], None)
 
 
 def find_template(nr: str = "off") -> Optional[str]:
@@ -142,6 +161,10 @@ def analyze(session, params: dict, job: Job) -> dict:
     if retried:
         Q.scene_match(shots, grades, groups, rules, reports)
 
+    job.update(0.85, "Choosing node trees")
+    plans = {s.key: T.plan(s, grades[s.key], rules) for s in shots if s.key in grades}
+    T.share_per_scene(plans, groups)
+
     pv_dir = os.path.join(_work_dir(tl.name), "previews")
     os.makedirs(pv_dir, exist_ok=True)
     _cleanup_old_previews(pv_dir)
@@ -155,6 +178,11 @@ def analyze(session, params: dict, job: Job) -> dict:
             row["grade"] = g.to_dict()
             row["qc"] = reports[s.key]
             row["scene"] = next((n for n, grp in enumerate(groups, 1) if s.key in grp), 0)
+            tp = plans[s.key]
+            tree, path = tree_for(tp, g.nr)
+            nodes = tp["nodes"] if tree is tp["tree"] else T.fill(tree, s, g, tp["content"], rules)
+            row["tree"] = {"id": tree.id, "name": tree.name, "chosen": tp["tree"].name, "installed": bool(path),
+                           "content": tp["content"].to_dict(), "nodes": T.describe(tree, nodes)}
         elif not s.error and not s.camera:
             row["error"] = "Looks like log, but the camera isn't in its metadata. Pick it from the list."
             row["needsCamera"] = True
@@ -163,10 +191,11 @@ def analyze(session, params: dict, job: Job) -> dict:
     for r in reports.values():
         status[r["status"]] += 1
     _LAST[tl.name] = {"params": p, "shots": shots, "grades": grades, "reports": reports, "groups": groups,
-                      "timeline": tl, "mode": mode}
+                      "timeline": tl, "mode": mode, "plans": plans, "rules": rules}
     return {"timeline": tl.name, "shots": out_shots, "graded": len(grades), "skipped": len(shots) - len(grades),
             "scenes": len([g for g in groups if g]), "status": status, "working": WORKING[p["working"]]["label"],
-            "template": bool(find_template()), "wrote": pv_dir, "kind": "folder", "mode": mode}
+            "template": bool(find_template()) or any(find_tree_template(t) for t in T.TREES.values()),
+            "trees": {k: bool(find_tree_template(t)) for k, t in T.TREES.items()}, "wrote": pv_dir, "kind": "folder", "mode": mode}
 
 
 # ---------------------------------------------------------------------------- apply
@@ -198,6 +227,8 @@ def _apply_live(session, c: dict, job: Job) -> dict:
         warnings.append("This project uses Resolve color management, so Auto Color left the input and output transforms "
                         "to Resolve. Set each camera's input color space in the media pool.")
     shots = [s for s in c["shots"] if s.key in c["grades"]]
+    rules = c.get("rules") or R.load()
+    plans_c = c.get("plans") or {}
     # 1. write every LUT, then have Resolve rescan its LUT folder before anything is set
     plans = {}
     for s in shots:
@@ -205,18 +236,35 @@ def _apply_live(session, c: dict, job: Job) -> dict:
         cam_key = f"{g.curve}_{g.gamut}_{working}"
         if not managed and cam_key not in input_cache:
             input_cache[cam_key] = build.input_lut(os.path.join(luts, f"Input_{cam_key}.cube"), g.curve, g.gamut, working)
-        template = find_template(g.nr)
-        plan = {"version": VERSION_NAME, "template": template, "cdls": dict(g.nodes),
-                "luts": {} if managed else {"INPUT CST": input_cache[cam_key], "OUTPUT CST": out_lut}}
+        tp = plans_c.get(s.key) or T.plan(s, g, rules)
+        tree, template = tree_for(tp, g.nr)
+        nodes = dict(tp["nodes"] if tree is tp["tree"] else T.fill(tree, s, g, tp["content"], rules))
+        if managed:
+            nodes["INPUT CST"] = {"off": "Resolve color management does this"}
+            nodes["OUTPUT CST"] = {"off": "Resolve color management does this"}
+        else:
+            nodes["INPUT CST"] = {"lut": input_cache[cam_key], "say": f"{g.curve} to {WORKING[working]['label']}"}
+            nodes["OUTPUT CST"] = {"lut": out_lut, "say": "Rec.709 gamma 2.4"}
+        plan = {"version": VERSION_NAME, "template": template, "nodes": nodes, "tree": tree.name,
+                "colors": {n.label: n.color for n in tree.nodes if n.color},
+                "reveal": REVEAL_SECONDS if c["params"].get("watch", True) else 0}
         if not template:
             plan["fallback_lut"] = build.full_lut(os.path.join(luts, f"{_safe(s.key)}.cube"), g) if not managed else None
             plan["fallback_cdl"] = g.chain()
         plans[s.key] = plan
     live.refresh_luts()
-    # 2. apply, and check that each grade actually landed
+    # 2. build each shot's tree, node by node, and check that each grade actually landed
     for i, s in enumerate(shots):
-        job.update(0.05 + 0.9 * i / max(1, len(shots)), f"Grading {s.name}")
-        res = live.apply_auto_color(s.clip.ref, plans[s.key])  # type: ignore[attr-defined]
+        base = 0.05 + 0.9 * i / max(1, len(shots))
+        span = 0.9 / max(1, len(shots))
+        if plans[s.key]["reveal"] and hasattr(live, "show_on_color_page"):
+            live.show_on_color_page(s.clip.ref)  # type: ignore[attr-defined]
+
+        def step(label, n, total, e, s=s, base=base, span=span):
+            job.update(base + span * n / total, f"{s.name} · {label}" + (f" · {e['say']}" if e.get("say") else ""))
+
+        job.update(base, f"{s.name} · {plans[s.key]['tree']} tree")
+        res = live.apply_auto_color(s.clip.ref, plans[s.key], step)  # type: ignore[attr-defined]
         if not res.get("ok", True):
             failed.append(s.name)
             continue
@@ -224,14 +272,14 @@ def _apply_live(session, c: dict, job: Job) -> dict:
             labeled += 1
         else:
             single += 1
-        done.append({"key": s.key, "name": s.name, **res})
+        done.append({"key": s.key, "name": s.name, "tree": plans[s.key]["tree"], **res})
     if failed:
         where = "Resolve's LUT folder" if root else "a folder Resolve doesn't read LUTs from"
         warnings.insert(0, f"Resolve didn't take the grade on {len(failed)} shot{'s' if len(failed) != 1 else ''} "
                            f"({', '.join(failed[:3])}{'…' if len(failed) > 3 else ''}). The LUTs are in {where}: {luts}")
     if single and not labeled:
-        warnings.append("No labeled template installed, so each shot got one LUT on one node. Install the template to get "
-                        "separate BALANCE, CONTRAST and MATCH nodes.")
+        warnings.append("No node trees installed, so each shot got one LUT on one node. Install the Benchtop trees "
+                        "(docs/node-trees.md) to get every correction on its own labeled node.")
     report = _write_report(os.path.join(_work_dir(c["timeline"].name), "report"), c)
     return {"timeline": c["timeline"].name, "applied": len(done), "failed": len(failed), "labeled": labeled, "singleNode": single,
             "version": VERSION_NAME, "warnings": warnings, "wrote": report, "kind": "folder", "shots": done}

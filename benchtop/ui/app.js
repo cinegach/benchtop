@@ -21,6 +21,7 @@
   const fileUrl = (p) => `/file?t=${encodeURIComponent(TOKEN)}&p=${encodeURIComponent(p)}`;
 
   // ------------------------------------------------------------------ state
+  const NODE_COLORS = { Navy: "#3a5a9e", Blue: "#3d8bff", Orange: "#ff9a3c", Teal: "#2fb5a8", Purple: "#a970ff" };
   const state = {
     tool: localStorage.getItem("benchtop.tool") || "silence",
     status: null,
@@ -30,7 +31,7 @@
     vfx: { p: { source: "markers", markerColor: "Red", clipColor: "Orange", track: 2, handles: 8, prefix: "SH", startNumber: 10, step: 10, digits: 3, plates: "none", outputDir: "" }, file: "", result: null, action: null },
     deliver: { p: { masterMode: "file", masterFile: "", presets: ["web_1080", "vertical", "square", "wav"], reframe: "blur", title: "", version: 1, pattern: "{title}_{deliverable}_{size}_v{version}", loudness: false, outputDir: "" }, result: null, action: null },
     doctor: { p: { searchFolders: null, allowOtherFormats: false }, file: "", result: null, action: null, picks: {}, skip: {} },
-    color: { p: { working: "davinci", strength: 1, match: true, outputDir: "" }, file: "", result: null, applied: null, action: null, cams: {} },
+    color: { p: { working: "davinci", strength: 1, match: true, watch: true, outputDir: "" }, file: "", result: null, applied: null, action: null, cams: {}, pick: 0 },
   };
   try {
     const saved = JSON.parse(localStorage.getItem("benchtop.params") || "{}");
@@ -341,6 +342,7 @@
           <div class="card"><h3>Correction</h3>
             ${slider("color.strength", p.strength, 0.5, 1, 0.05, "Strength", "")}
             <div class="field"><label>Match shots in a scene</label>${toggle("color.match", p.match)}</div>
+            ${live() ? `<div class="field"><label>Build on the Color page</label>${toggle("color.watch", p.watch !== false)}</div>` : ""}
           </div>
           ${live() ? "" : `<div class="card"><h3>Save to</h3>${folderRow("color.outputDir", p.outputDir, "Next to the timeline file")}</div>`}
           <div class="actions pin">
@@ -348,10 +350,23 @@
             <button class="btn primary" data-action="run" data-tool="color" data-run="apply" ${r && r.graded ? "" : "disabled"}><span class="ico">${I.color}</span>${live() ? "Grade" : "Export LUTs"}</button>
           </div>`;
         if (!r) return `<div class="layout"><div>${left}</div><div>${empty("color", "Analyze to see each shot's base grade before it touches Resolve")}</div></div>`;
-        const nodes = ["NR", "INPUT CST", "BALANCE", "CONTRAST", "MATCH", "SKIN", "LOOK", "COLORIST", "OUTPUT CST"];
-        const set = new Set(["INPUT CST", "BALANCE", "CONTRAST", "MATCH", "OUTPUT CST"]);
-        const strip = `<div class="nodes">${nodes.map((n, i) => `<div class="node ${set.has(n) ? "on" : ""}"><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(n)}</div>`).join("")}</div>
-          ${r.template ? "" : `<div class="hint" style="margin-top:8px">Template not installed yet: Studio gets one LUT per shot on node 01 until it is.</div>`}`;
+        const graded = r.shots.filter((sh) => sh.tree);
+        const sel = graded[Math.min(S.pick || 0, Math.max(0, graded.length - 1))];
+        const tree = sel && sel.tree;
+        let strip = "";
+        if (tree) {
+          const tabs = graded.length > 1 ? `<div class="treetabs">${graded.map((sh, i) => `<button class="tt ${sh === sel ? "on" : ""}" data-action="tree-pick" data-i="${i}">${String(r.shots.indexOf(sh) + 1).padStart(2, "0")}</button>`).join("")}</div>` : "";
+          const groups = [];
+          tree.nodes.forEach((n) => {
+            const last = groups[groups.length - 1];
+            if (n.group && last && last.group === n.group) last.nodes.push(n);
+            else groups.push({ group: n.group, nodes: [n] });
+          });
+          const nodeEl = (n) => `<div class="node ${n.on ? "on" : ""}" style="--nc:${NODE_COLORS[n.color] || "transparent"}" title="${esc(n.role)}"><span class="n">${String(n.n).padStart(2, "0")}</span><span class="lb">${esc(n.label)}</span><span class="v">${esc(n.say || "")}</span></div>`;
+          strip = `<div class="tree">${groups.map((g) => g.group ? `<div class="split ${g.group}"><span class="gl">${g.group === "parallel" ? "Parallel" : "Layer"}</span>${g.nodes.map(nodeEl).join("")}</div>` : nodeEl(g.nodes[0])).join("")}</div>
+            ${tree.installed ? "" : `<div class="hint" style="margin-top:8px">The ${esc(tree.chosen)} tree isn't installed in Resolve yet, so Studio puts one LUT on node 01 for now.</div>`}`;
+          strip = `<div class="treehead"><span>${esc(tree.name)} tree${tree.chosen !== tree.name ? ` <span class="dim">(${esc(tree.chosen)} chosen)</span>` : ""}</span>${tabs}</div>` + strip;
+        }
         let done = "";
         if (a && S.action === "apply") {
           done = a.version
@@ -384,7 +399,7 @@
       },
       params() {
         const S = state.color, p = S.p;
-        const out = { working: p.working, strength: p.strength, match: p.match, cameras: S.cams, outputDir: p.outputDir };
+        const out = { working: p.working, strength: p.strength, match: p.match, watch: p.watch !== false, cameras: S.cams, outputDir: p.outputDir };
         if (!live()) out.timelineFile = S.file;
         return out;
       },
@@ -603,6 +618,7 @@
       setBind(el.dataset.bind, !getBind(el.dataset.bind)); render();
     }
     else if (a === "run") runTool(el.dataset.tool, el.dataset.run);
+    else if (a === "tree-pick") { state.color.pick = Number(el.dataset.i) || 0; render(); }
     else if (a === "cancel-job") { if (state.job) api(`jobs/${state.job.id}/cancel`, {}).catch(() => {}); }
     else if (a === "refresh") { await refreshStatus(true, true); }
     else if (a === "settings") openSettings();

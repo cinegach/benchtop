@@ -36,6 +36,34 @@ class MockGraph:
     def __init__(self):
         self.labels = [""]
         self.luts: Dict[int, str] = {}
+        self.enabled: Dict[int, bool] = {}
+        self.colors: Dict[int, str] = {}
+        self.log: List[tuple] = []          # (call, node, value), in order, so tests can check the build
+
+    def SetNodeEnabled(self, i, on):
+        if not 1 <= i <= len(self.labels):
+            return False
+        self.enabled[i] = bool(on)
+        self.log.append(("enable", i, bool(on)))
+        return True
+
+    def GetNodeEnabled(self, i):
+        return self.enabled.get(i, True)
+
+    def SetNodeColor(self, i, color):
+        if not 1 <= i <= len(self.labels):
+            return False
+        self.colors[i] = color
+        return True
+
+    def GetNodeColor(self, i):
+        return self.colors.get(i, "")
+
+    def SetNodeLabel(self, i, label):
+        if not 1 <= i <= len(self.labels):
+            return False
+        self.labels[i - 1] = label
+        return True
 
     def GetNumNodes(self):
         return len(self.labels)
@@ -61,7 +89,7 @@ class MockGraph:
                 self.labels = list(json.load(f)["labels"])
         except (OSError, ValueError, KeyError):
             return False
-        self.luts = {}
+        self.luts, self.enabled, self.colors = {}, {}, {}
         return True
 
 
@@ -122,6 +150,7 @@ class MockTimelineItem:
         if not 1 <= idx <= v["graph"].GetNumNodes():
             return False
         v["cdl"][idx] = dict(cdl)
+        v["graph"].log.append(("cdl", idx, dict(cdl)))
         return True
 
     def SetLUT(self, idx, path):
@@ -324,6 +353,10 @@ class MockResolve:
 
     def GetProjectManager(self):
         return MockProjectManager(self.project)
+
+    def OpenPage(self, page):
+        self.page = page
+        return True
 
     def GetProductName(self):
         return self.product

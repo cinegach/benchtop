@@ -290,11 +290,26 @@ class Live:
         except Exception:  # noqa: BLE001
             pass
 
-    def apply_auto_color(self, item, plan: dict) -> dict:
+    def show_on_color_page(self, item) -> None:
+        """Bring the Color page up on this shot so the build happens where it can be seen."""
+        _call(self.resolve, "OpenPage", "color")
+        tl = self.timeline_obj()
+        start = _call(item, "GetStart")
+        if tl is not None and start is not None:
+            try:
+                from .timecode import frames_to_tc
+                fps = to_fps(_call(tl, "GetSetting", "timelineFrameRate") or 24)
+                _call(tl, "SetCurrentTimecode", frames_to_tc(int(start) + 1, fps))
+            except Exception:  # noqa: BLE001
+                pass
+
+    def apply_auto_color(self, item, plan: dict, step=None) -> dict:
         """Put an Auto Color plan on one timeline item, in its own color version.
 
-        plan: version (name), template (.drx or None), cdls {label: CDL}, luts {label: path},
+        plan: version, template (.drx or None), nodes {label: {"cdl": CDL} | {"lut": path} | {"off": why} |
+              {"empty": True} | {"nr": level}}, colors {label: node colour}, reveal (seconds per node, 0 = all at once),
               fallback_lut / fallback_cdl for when no template is installed.
+        step(label, i, total, entry) is called as each node is filled, so the app can follow along.
         """
         name = plan["version"]
         if not _call(item, "LoadVersionByName", name, 0):
@@ -305,24 +320,16 @@ class Live:
         if template and graph is not None:
             applied = _call(graph, "ApplyGradeFromDRX", template, 0)
             if not applied:
-                tl = self.timeline_obj()
-                applied = _call(tl, "ApplyGradeFromDRX", template, 0, item)
+                applied = _call(self.timeline_obj(), "ApplyGradeFromDRX", template, 0, item)
             graph = _call(item, "GetNodeGraph") or graph
-            labels = {}
+            labels: Dict[str, int] = {}
             for i in range(1, int(_call(graph, "GetNumNodes") or 0) + 1):
                 lab = str(_call(graph, "GetNodeLabel", i) or "").strip().upper()
                 if lab:
                     labels[lab] = i
-            if applied and "BALANCE" in labels:
-                set_ok = 0
-                for label, cdl in plan.get("cdls", {}).items():
-                    if label in labels and _call(item, "SetCDL", cdl.resolve_args(labels[label])):
-                        set_ok += 1
-                lut_ok = True
-                for label, path in plan.get("luts", {}).items():
-                    if path and label in labels:
-                        lut_ok = self._set_lut(item, graph, labels[label], path) and lut_ok
-                return {"labeled": True, "nodes": len(labels), "cdls": set_ok, "ok": lut_ok}
+            nodes = plan.get("nodes", {})
+            if applied and labels and any(k in labels for k in nodes):
+                return self._build(item, graph, labels, plan, step)
         # no template: one node carries the whole thing
         lut = plan.get("fallback_lut")
         ok = True
@@ -330,7 +337,43 @@ class Live:
             ok = self._set_lut(item, graph, 1, lut)
         elif plan.get("fallback_cdl") is not None:
             ok = bool(_call(item, "SetCDL", plan["fallback_cdl"].resolve_args(1)))
-        return {"labeled": False, "nodes": 1, "ok": ok}
+        return {"labeled": False, "nodes": 1, "ok": ok, "built": []}
+
+    def _build(self, item, graph, labels: Dict[str, int], plan: dict, step) -> dict:
+        nodes, colors = plan.get("nodes", {}), plan.get("colors", {})
+        reveal = float(plan.get("reveal", 0) or 0)
+        can_toggle = hasattr(graph, "SetNodeEnabled")
+        if can_toggle and reveal:
+            for i in labels.values():               # start dark, so each node visibly comes on
+                _call(graph, "SetNodeEnabled", i, False)
+            if reveal:
+                time.sleep(min(reveal, 1.0))
+        built, set_ok, lut_ok = [], 0, True
+        order = sorted(labels.items(), key=lambda kv: kv[1])
+        for n, (label, idx) in enumerate(order, 1):
+            e = nodes.get(label, {"empty": True})
+            if colors.get(label) is not None:
+                _call(graph, "SetNodeColor", idx, colors[label])
+            on = True
+            if "cdl" in e:
+                if _call(item, "SetCDL", e["cdl"].resolve_args(idx)):
+                    set_ok += 1
+                else:
+                    on = False
+            elif e.get("lut"):
+                good = self._set_lut(item, graph, idx, e["lut"]) if isinstance(e["lut"], str) else False
+                lut_ok = lut_ok and good
+                on = good
+            elif "off" in e:
+                on = False
+            if can_toggle:
+                _call(graph, "SetNodeEnabled", idx, on)
+            built.append({"label": label, "node": idx, "on": on, "say": e.get("say") or e.get("off") or ""})
+            if step:
+                step(label, n, len(order), built[-1])
+            if reveal and on and ("cdl" in e or e.get("lut")):
+                time.sleep(reveal)
+        return {"labeled": True, "nodes": len(labels), "cdls": set_ok, "ok": lut_ok, "built": built}
 
     @staticmethod
     def _set_lut(item, graph, node: int, path: str) -> bool:

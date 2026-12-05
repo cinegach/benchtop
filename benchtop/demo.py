@@ -224,6 +224,10 @@ def _mock_templates() -> str:
     from .color.grade import NODE_LABELS
     d = os.path.join(demo_dir(), "templates")
     os.makedirs(d, exist_ok=True)
+    from .color.trees import TREES
+    for t in TREES.values():
+        with open(os.path.join(d, t.template), "w", encoding="utf-8") as f:
+            json.dump({"labels": t.labels()}, f)
     for name in ("Benchtop AC0.drx", "Benchtop AC0 NR Light.drx", "Benchtop AC0 NR Medium.drx"):
         with open(os.path.join(d, name), "w", encoding="utf-8") as f:
             json.dump({"labels": NODE_LABELS}, f)
