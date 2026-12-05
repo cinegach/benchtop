@@ -10,6 +10,7 @@
   const css = `
   .bt-stage{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;font-family:Outfit,system-ui,sans-serif;color:#e8ebf1;overflow:hidden;background:#0d0e12}
   .bt-stage *{box-sizing:border-box}
+  .cam{position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-origin:0 0;will-change:transform}
   .ed-top{position:absolute;left:0;right:0;top:0;height:44px;background:#17181d;border-bottom:1px solid #26272e;display:flex;align-items:center;padding:0 16px;gap:10px;font-size:13px;color:#9aa0ab}
   .ed-dots{display:flex;gap:7px;margin-right:10px}.ed-dots i{width:11px;height:11px;border-radius:50%;background:#3a3b42}
   .ed-tc{margin-left:auto;font-family:JB,monospace;color:#d6d9e0;font-size:14px;letter-spacing:.04em}
@@ -67,13 +68,13 @@
 
   function frame(root) {
     const st = el("div", "bt-stage");
-    st.innerHTML = `
+    st.innerHTML = `<div class="cam">
       <div class="ed-top"><span class="ed-dots"><i></i><i></i><i></i></span><span>Coffee Shop Doc</span><span style="color:#5a5f69">·</span><span>Edit</span><span class="ed-tc">01:00:00:00</span></div>
       <div class="ed-pool"></div>
       <div class="ed-viewer"><img alt=""></div>
       <div class="ed-tl"></div>
-      <div class="bt-cap">Illustration · BenchTOP with DaVinci Resolve Studio</div>
-      ${CURSOR}`;
+      ${CURSOR}</div>
+      <div class="bt-cap">Illustration · BenchTOP with DaVinci Resolve Studio</div>`;
     root.appendChild(st);
     const fit = () => { st.style.transform = `scale(${root.clientWidth / W})`; root.style.height = (root.clientWidth * H / W) + "px"; };
     fit(); new ResizeObserver(fit).observe(root);
@@ -94,6 +95,20 @@
         if (btn) { btn.classList.add("press"); await sleep(140); btn.classList.remove("press"); }
         await sleep(260);
       },
+    };
+  }
+
+  // slow, eased camera moves: focus a point at a zoom, never showing past the frame edge
+  function camCtl(st) {
+    const c = st.querySelector(".cam");
+    let cur = "translate(0px,0px) scale(1)";
+    const tf = (fx, fy, z) => {
+      const tx = Math.min(0, Math.max(W - z * W, W / 2 - z * fx)), ty = Math.min(0, Math.max(H - z * H, H / 2 - z * fy));
+      return `translate(${tx}px,${ty}px) scale(${z})`;
+    };
+    return {
+      move(fx, fy, z, ms = 2000) { const to = tf(fx, fy, z); c.animate([{ transform: cur }, { transform: to }], { duration: ms, easing: "cubic-bezier(.45,0,.2,1)", fill: "forwards" }); cur = to; },
+      reset() { cur = "translate(0px,0px) scale(1)"; c.getAnimations().forEach((a) => a.cancel()); },
     };
   }
 
@@ -153,6 +168,7 @@
     });
     tl.querySelector(".ed-ruler").innerHTML = Array.from({ length: Math.floor(total / 15) + 1 }, (_, i) => `<span style="left:${(i * 15 / total) * 100}%">${tcode(i * 15).slice(0, 8)}:00</span>`).join("");
     const cur = cursorCtl(st);
+    const cam = camCtl(st);
     const q = (s) => st.querySelector(s);
     const btnA = q('[data-b="an"]'), btnC = q('[data-b="cut"]'), sweep = q(".sweep"), ph = q(".playhead"), tc = q(".ed-tc");
     const laneW = lanes[1].clientWidth || 1168;
@@ -166,10 +182,14 @@
       tl.querySelector(".ed-tabs").innerHTML = `<span class="ed-tab on">Interview Assembly v3</span>`;
       ph.style.transition = "none"; ph.style.left = "96px"; tc.textContent = "01:00:00:00"; q(".ed-viewer img").src = "img/closeup-graded.jpg";
       q(".bt-toast").classList.remove("on");
-      await sleep(700);
+      cam.reset();
+      await sleep(600);
+      cam.move(1060, 200, 1.32, 1900);                      // push in on the BenchTOP panel
       // Analyze: sweep across, pauses light up as it passes
       await cur.to(btnA.offsetLeft + q(".bt-card").offsetLeft + 80, q(".bt-card").offsetTop + btnA.offsetTop + 22);
       await cur.click(btnA);
+      cam.move(560, 560, 1.38, 1700);                       // glide down to the audio as it scans
+      await sleep(500);
       sweep.style.opacity = 1;
       const dur = 2200, t0 = performance.now();
       await new Promise((res) => {
@@ -185,13 +205,17 @@
       sweep.style.opacity = 0;
       count(q('[data-k="rm"]'), removed, 700, mmss);
       count(q('[data-k="len"]'), removed, 700, (v) => mins(total - v));
-      await sleep(900);
+      cam.move(1060, 230, 1.28, 1500);                      // back up to the numbers
+      await sleep(1500);
       // Cut: pauses close, the timeline ripples, a new timeline appears
       await cur.to(q(".bt-card").offsetLeft + btnC.offsetLeft + 90, q(".bt-card").offsetTop + btnC.offsetTop + 22, 600);
       await cur.click(btnC);
+      cam.move(470, 560, 1.42, 1600);                       // down to watch the timeline close up
+      await sleep(350);
       tl.querySelector(".ed-tabs").innerHTML = `<span class="ed-tab">Interview Assembly v3</span><span class="ed-tab on" style="animation:btin .6s ${SPRING}">Interview Assembly v3 - Cut</span>`;
       pauses.forEach((s, i) => setTimeout(() => s.pair.forEach((p) => (p.style.width = "0%")), i * 90));
       await sleep(pauses.length * 90 + 900);
+      cam.move(640, 360, 1, 2200);                          // pull back to the whole edit
       q(".bt-toast").classList.add("on");
       await cur.to(1180, 680, 900);
       // play the result
