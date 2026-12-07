@@ -103,6 +103,47 @@ def test_vfx_pull_free(speech_clip, tmp_path):
     assert os.path.exists(os.path.join(folder, "thumbs", "SH010.jpg"))
 
 
+
+def test_vfx_pull_keeps_marker_codes(tmp_path, monkeypatch):
+    from benchtop.timeline import Marker
+
+    monkeypatch.setattr(media, "have_ffmpeg", lambda: False)
+    src = str(tmp_path / "edit.fcpxml")
+    clip = str(tmp_path / "source.mov")
+    write_fcpxml(src, "Edit", [Segment(clip, 0, 180)], 24, markers=[
+        Marker(0, "Sky cleanup", color="Red"),
+        Marker(24, "VFX_120", color="Red"),
+        Marker(48, "SH045", color="Red"),
+        Marker(72, "VFX 2", color="Red"),
+    ])
+    params = {"timelineFile": src, "markerColor": "any", "outputDir": str(tmp_path)}
+    codes = ["SH010", "VFX_120", "SH045", "SH040"]
+
+    preview = tools.run("vfx", FileSession(), "analyze", params, Job("v", "a"))
+    assert [row["shot"] for row in preview["shots"]] == codes
+
+    result = tools.run("vfx", FileSession(), "apply", params, Job("v", "a"))
+    with open(glob.glob(os.path.join(result["wrote"], "*_pull_list.csv"))[0], newline="", encoding="utf-8") as f:
+        assert [row["Shot"] for row in csv.DictReader(f)] == codes
+
+
+
+def test_vfx_pull_reserves_named_code_before_numbering(tmp_path):
+    from benchtop.timeline import Clip, Marker, Timeline
+    from benchtop.tools.vfx_pull import describe, find_shots, settings
+
+    timeline = Timeline("Edit", 24, clips=[Clip("Source", str(tmp_path / "source.mov"), 0, 180, 0)], markers=[
+        Marker(0, "Cleanup"),
+        Marker(24, "SH010"),
+        Marker(48, "sh010"),
+        Marker(72, "com1"),
+    ])
+    params = settings({"markerColor": "any"})
+    assert [row["shot"] for row in describe(timeline, params, find_shots(timeline, params))] == [
+        "SH020", "SH010", "SH030", "SH040",
+    ]
+
+
 @needs_ffmpeg
 def test_deliverables(speech_clip, tmp_path):
     res = tools.run("deliver", FileSession(), "apply",

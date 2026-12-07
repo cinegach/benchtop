@@ -40,6 +40,8 @@ DEFAULTS = {
 }
 
 RAW_EXT = {".braw", ".r3d", ".ari", ".arx", ".crm", ".nev"}
+# These codes also name thumbnails and plates, including on Windows.
+MARKER_CODE = re.compile(r"(?!COM[1-9]$|LPT[1-9]$)[A-Z]+[_-]?[0-9]+", re.ASCII | re.IGNORECASE)
 
 
 def settings(params: dict) -> dict:
@@ -86,7 +88,27 @@ def describe(tl: Timeline, p: dict, shots: List[dict]) -> List[dict]:
     """Every number a vendor needs, per shot. Source frames are in the clip's own rate."""
     h = int(p["handles"])
     rows = []
+    # Reserve explicit codes before assigning ordinal fallbacks to avoid shared filenames.
+    marker_codes = {}
+    used = set()
     for i, s in enumerate(shots):
+        code = s["marker"]
+        if MARKER_CODE.fullmatch(code) and code.casefold() not in used:
+            marker_codes[i] = code
+            used.add(code.casefold())
+
+    for i, s in enumerate(shots):
+        code = marker_codes.get(i)
+        if code is None:
+            index = i
+            code = shot_code(p, index)
+            while code.casefold() in used:
+                index += 1
+                following = shot_code(p, index)
+                if following == code:
+                    raise ValueError("The shot code step must be nonzero when codes collide.")
+                code = following
+            used.add(code.casefold())
         c: Clip = s["clip"]
         rate = c.rate(tl.fps)
         src_a = c.to_source(s["rec_in"], tl.fps)
@@ -94,7 +116,7 @@ def describe(tl: Timeline, p: dict, shots: List[dict]) -> List[dict]:
         hs = int(round(h * rate / tl.fps))
         src_a_h, src_b_h = max(0, src_a - hs), src_b + hs
         rows.append({
-            "shot": shot_code(p, i),
+            "shot": code,
             "clip": c.name,
             "path": c.path,
             "src_in": src_a, "src_out": src_b,
