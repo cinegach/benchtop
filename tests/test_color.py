@@ -20,7 +20,7 @@ from benchtop.timeline.fcpxml import write_fcpxml
 
 # 18% grey in each camera's encoding, from the manufacturers' white papers
 GREY = {"slog3": 0.4106, "logc3": 0.3910, "logc4": 0.2784, "vlog": 0.4233, "clog3": 0.3434, "bmdfilm5": 0.3836,
-        "log3g10": 0.3333, "applelog": 0.4883, "dlog": 0.3988, "flog2": 0.3910, "nlog": 0.3637,
+        "log3g10": 0.3333, "applelog": 0.4883, "samsunglog": 0.5279, "dlog": 0.3988, "flog2": 0.3910, "nlog": 0.3637,
         "davinci_intermediate": 0.3360, "acescct": 0.4136}
 
 
@@ -73,7 +73,8 @@ def test_cdl_combine_is_exact_and_cube_round_trips(tmp_path):
     ("DJI Mavic 3 Cine D-Log D-Gamut", "dji-dlog"), ("Sony FX6 S-Log3 S-Gamut3.Cine", "sony-slog3-cine"),
     ("C0012_SLOG3_CINE.MP4", "sony-slog3-cine"), ("FX3 S-Log3", "sony-slog3"), ("A001C003_220412 Log C3", "arri-logc3"),
     ("ALEXA 35 LogC4", "arri-logc4"), ("Canon C70 Canon Log 3", "canon-clog3"), ("iPhone 15 Pro Apple Log", "apple-log"),
-    ("GH5 V-Log L", "panasonic-vlog"), ("holiday clip", None),
+    ("GH5 V-Log L", "panasonic-vlog"), ("Samsung Galaxy S25 Samsung Log", "samsung-log"),
+    ("holiday clip", None),
 ])
 def test_camera_detection(text, want):
     cam, _ = detect_camera(R.load(), {"metadata": text})
