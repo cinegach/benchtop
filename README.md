@@ -90,7 +90,7 @@ Website: **[cinegach.github.io/benchtop](https://cinegach.github.io/benchtop)**
 <img src="docs/images/color.png" alt="Auto Color with before and after previews and QC results" width="100%">
 
 - Detects the camera from file names, metadata and Resolve's camera fields: Sony S-Log3, ARRI LogC3 and LogC4, Panasonic V-Log, Canon Log 3, Blackmagic Film Gen 5, RED Log3G10, Apple Log, DJI D-Log, Fujifilm F-Log2, Nikon N-Log, or Rec.709. Pick it yourself when the metadata is missing.
-- Grades in DaVinci Wide Gamut / Intermediate or ACEScct. Exposure and white balance go on `BALANCE`, contrast on `CONTRAST`, scene matching on `MATCH`, each as plain CDL values you can change.
+- Grades in DaVinci Wide Gamut / Intermediate or ACEScct. Picks a node tree per shot (serial, a parallel skin split for interviews, or a layered sky for exteriors) and puts each correction on its own labeled node: `EXPOSURE`, `BALANCE`, `CONTRAST`, `SKIN`, `SAT`, `MATCH` and more, as plain CDL values you can change. See [node trees](docs/node-trees.md).
 - Checks every shot before you see it: clipped highlights, crushed shadows, out-of-gamut colour, exposure, noise and how close it sits to the rest of its scene. A shot that fails gets one automatic retry, then a flag.
 - Studio grades on a new color version, "Benchtop Auto Color", so your original grade is one click away. Free gets one LUT per shot, an ASC CDL collection and a report with before and after frames.
 - The rules are a plain file, [`rules.toml`](benchtop/color/rules.toml): add a camera or change a threshold without touching code. The roadmap is in the [Auto Color plan](docs/auto-color-plan.md).

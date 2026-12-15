@@ -4,7 +4,7 @@ name: pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "docs/images/**", "docs/brand/**", "benchtop/ui/favicon.svg", ".github/workflows/pages.yml"]
+    paths: ["site/**", "docs/images/**", "docs/brand/**", "benchtop/ui/favicon.svg", "installers/icons/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -35,6 +35,22 @@ jobs:
           cp docs/brand/wm-dark-solid.svg _site/img/wordmark-solid.svg
           cp benchtop/ui/favicon.svg _site/img/favicon.svg
           cp benchtop/ui/fonts/*.woff2 benchtop/ui/fonts/OFL-*.txt _site/fonts/
+      - name: Optimize images
+        run: |
+          pip install --quiet pillow
+          python3 - <<'PY'
+          from PIL import Image
+          d = "_site/img/"
+          # screenshots: a 1600px PNG fallback and a WebP, instead of the 2640px originals
+          for n in ["color-applied", "color", "silence", "vfx-shots", "deliver-plan", "doctor"]:
+              im = Image.open(d + n + ".png").convert("RGB")
+              im = im.resize((1600, round(im.height * 1600 / im.width)), Image.LANCZOS)
+              im.save(d + n + ".webp", "WEBP", quality=82, method=6)
+              im.save(d + n + ".png")
+          icon = Image.open("installers/icons/icon-1024.png")
+          icon.resize((180, 180), Image.LANCZOS).save(d + "apple-touch-icon.png")
+          icon.resize((512, 512), Image.LANCZOS).save(d + "icon-512.png")
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
