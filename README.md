@@ -60,7 +60,7 @@ Website: **[cinegach.github.io/benchtop](https://cinegach.github.io/benchtop)**
 <img src="docs/images/vfx.png" alt="Shot Puller with shot thumbnails" width="100%">
 
 - Shots from markers of one color, a clip color, or a dedicated VFX track.
-- Shot codes you control: prefix, start, step, digits (`SH010`, `SH020`, ...).
+- Shot codes you control: prefix, start, step, digits (`SH010`, `SH020`, ...). Markers named with a shot code (like `SH045` or `VFX_120`) keep it; other markers use the numbering settings.
 - Handles from 0 to 24 frames.
 - Writes `pull_list.csv`, `vfx_pull.edl`, a printable `pull_sheet.html` with thumbnails, and optional plates (ProRes 4444 or EXR).
 - Studio renders plates through Resolve's render queue, exactly as the timeline plays. Free cuts them from the camera files with ffmpeg, ungraded. BRAW, R3D and ARRIRAW are listed for you to render in Resolve with the EDL.
