@@ -308,7 +308,8 @@
               <td><div>${esc(row.name)}</div><span class="path" title="${esc(row.path)}">${esc(row.path)}</span></td>
               <td><span class="status ${row.status}">${row.status === "ambiguous" ? "pick one" : row.status}</span></td><td>${target}</td></tr>`;
           }).join("");
-          right = `${drives}<div class="stats">${stat("Offline", r.offline, "accent")}${stat("Found", r.counts.found)}${stat("Pick one", r.counts.ambiguous)}${stat("Missing", r.counts.missing)}</div>
+          const exportBtn = r.counts.missing ? `<div style="margin-top:8px"><button class="ghost small" data-action="export-missing">Export missing CSV</button></div>` : "";
+          right = `${drives}<div class="stats">${stat("Offline", r.offline, "accent")}${stat("Found", r.counts.found)}${stat("Pick one", r.counts.ambiguous)}${stat("Missing", r.counts.missing)}</div>${exportBtn}
             <div class="card flush" style="margin-top:10px"><div class="scroll"><table class="table fixed"><colgroup><col style="width:46px"><col><col style="width:118px"><col style="width:40%"></colgroup><thead><tr><th></th><th>File</th><th>Status</th><th>New location</th></tr></thead><tbody>${rows}</tbody></table></div></div>
             ${r.partial ? `<div class="hint" style="margin-top:8px">Search stopped early on a big drive. Add the exact folder for a full search.</div>` : ""}`;
         }
@@ -666,6 +667,18 @@
       p.searchFolders = cur; persist(); render();
     }
     else if (a === "skip") { const S = state.doctor; S.skip[el.dataset.path] = !S.skip[el.dataset.path]; render(); }
+    else if (a === "export-missing") {
+      const r = state.doctor.result;
+      if (!r || !r.rows) return;
+      const cell = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [["name", "path", "drive"], ...r.rows.filter((x) => x.status === "missing").map((x) => [x.name, x.path, x.drive || ""])];
+      const csv = lines.map((row) => row.map(cell).join(",")).join("\n") + "\n";
+      const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+      // download missing rows as CSV
+      const link = document.createElement("a");
+      link.href = url; link.download = "missing-media.csv"; link.click();
+      URL.revokeObjectURL(url);
+    }
   });
 
   document.addEventListener("change", (ev) => {
