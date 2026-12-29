@@ -169,3 +169,18 @@ def test_demo_session_and_server():
         assert j["state"] == "done" and j["result"]["count"] == 3
     finally:
         httpd.shutdown()
+
+
+def test_doctor_missing_csv():
+    from benchtop.tools.doctor import missing_csv
+    rows = [
+        {"name": "A.mov", "path": "/Volumes/DRIVE1/A.mov", "drive": "DRIVE1", "status": "found"},
+        {"name": "B, 1.mov", "path": "/Volumes/GONE/B, 1.mov", "drive": "GONE", "status": "missing"},
+        {"name": "C.mov", "path": "/tmp/C.mov", "drive": None, "status": "missing"},
+    ]
+    out = missing_csv(rows)
+    assert out.splitlines() == [
+        "name,path,drive",
+        '"B, 1.mov","/Volumes/GONE/B, 1.mov",GONE',
+        "C.mov,/tmp/C.mov,",
+    ]

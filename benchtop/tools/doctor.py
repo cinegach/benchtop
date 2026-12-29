@@ -8,6 +8,8 @@ Free:   scans an exported timeline file and writes a relinked copy to import.
 """
 from __future__ import annotations
 
+import csv
+import io
 import os
 import platform
 import re
@@ -208,6 +210,17 @@ def apply(session, params: dict, job: Job) -> dict:
         from ..timeline.fcpxml import rewrite_paths
     n = rewrite_paths(tl_file, target, mapping)
     return {"relinked": n, "wrote": target, "kind": "file", "next": "In Resolve: File > Import > Timeline, pick this file."}
+
+
+
+def missing_csv(rows: List[dict]) -> str:
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["name", "path", "drive"])
+    for r in rows:
+        if r.get("status") == "missing":
+            w.writerow([r.get("name", ""), r.get("path", ""), r.get("drive") or ""])
+    return buf.getvalue()
 
 
 def run(session, action: str, params: dict, job: Job) -> dict:
