@@ -40,3 +40,52 @@ def test_auto_threshold_sits_between_floor_and_speech():
     thr = auto_threshold(env)
     assert -60 < thr < -8
     assert thr > 20 * __import__("math").log10(0.001)
+
+
+def test_drop_frame_boundaries():
+    for fps, base, skip in ((29.97, 30, 2), (59.94, 60, 4)):
+        minute = base * 60
+        ten = minute * 10 - 9 * skip
+        for frame, label in (
+            (0, "00:00:00;00"),
+            (minute - 1, f"00:00:59;{base - 1}"),
+            (minute, f"00:01:00;{skip:02d}"),
+            (ten - 1, f"00:09:59;{base - 1}"),
+            (ten, "00:10:00;00"),
+            (6 * ten, "01:00:00;00"),
+            (6 * ten + minute, f"01:01:00;{skip:02d}"),
+        ):
+            assert tc_to_frames(label, fps) == frame
+            assert frames_to_tc(frame, fps, drop_frame=True) == label
+            assert tc_to_frames(frames_to_tc(-frame, fps, drop_frame=True), fps) == -frame
+        assert frames_to_tc(minute, fps) == "00:01:00:00"
+        assert tc_to_frames("00:01:00:00", fps) == minute
+
+
+def test_invalid_drop_frame_labels():
+    from unittest import TestCase
+
+    check = TestCase()
+    for fps, label in ((29.97, "00:01:00;01"), (59.94, "00:09:00;03"), (25, "00:00:00;00")):
+        with check.assertRaises(ValueError):
+            tc_to_frames(label, fps)
+    with check.assertRaises(ValueError):
+        frames_to_tc(0, 30, drop_frame=True)
+
+
+def test_resolve_uses_timeline_timecode_mode():
+    from unittest.mock import Mock
+
+    from benchtop.resolve_bridge import Live
+
+    bridge = Live(Mock())
+    timeline = Mock()
+    timeline.GetSetting.return_value = "29.97"
+    bridge.timeline_obj = Mock(return_value=timeline)
+    clip = Mock()
+    clip.GetStart.return_value = 1799
+    for start, expected in (("00:00:00;00", "00:01:00;02"), ("00:00:00:00", "00:01:00:00")):
+        timeline.SetCurrentTimecode.reset_mock()
+        timeline.GetStartTimecode.return_value = start
+        bridge.show_on_color_page(clip)
+        timeline.SetCurrentTimecode.assert_called_once_with(expected)
