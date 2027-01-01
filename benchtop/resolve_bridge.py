@@ -299,7 +299,9 @@ class Live:
             try:
                 from .timecode import frames_to_tc
                 fps = to_fps(_call(tl, "GetSetting", "timelineFrameRate") or 24)
-                _call(tl, "SetCurrentTimecode", frames_to_tc(int(start) + 1, fps))
+                start_tc = _call(tl, "GetStartTimecode") or ""
+                target = frames_to_tc(int(start) + 1, fps, drop_frame=";" in start_tc)
+                _call(tl, "SetCurrentTimecode", target)
             except Exception:  # noqa: BLE001
                 pass
 
