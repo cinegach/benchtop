@@ -86,6 +86,21 @@ def tc_to_frames(tc: str, fps) -> int:
     return sign * frames
 
 
+def source_timecode(tc: str, fps) -> tuple[int, bool]:
+    """Read optional media metadata, keeping the label mode alongside the frame count."""
+    if not tc or not fps:
+        return 0, False
+    rate = to_fps(fps)
+    # Some tags use a semicolon even at integer rates. Preserve the old
+    # nominal count there without relaxing the public drop-frame parser.
+    if rate not in (_NTSC[29.97], _NTSC[59.94]):
+        tc = tc.replace(";", ":")
+    try:
+        return tc_to_frames(tc, rate), ";" in tc
+    except ValueError:
+        return 0, False
+
+
 def frames_to_seconds(frames: int, fps) -> float:
     return float(Fraction(int(frames)) / to_fps(fps))
 

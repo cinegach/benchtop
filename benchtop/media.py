@@ -16,7 +16,7 @@ from fractions import Fraction
 from functools import lru_cache
 from typing import Callable, List, Optional
 
-from .timecode import tc_to_frames, to_fps
+from .timecode import source_timecode, to_fps
 
 
 def data_dir() -> str:
@@ -155,7 +155,7 @@ def probe(path: str) -> dict:
         "codec": (v or a or {}).get("codec_name", ""),
         "size": os.path.getsize(path) if os.path.exists(path) else 0,
     }
-    info["tc_start_frames"] = tc_to_frames(tc, fps) if (tc and fps) else 0
+    info["tc_start_frames"], _ = source_timecode(tc, fps)
     return info
 
 

@@ -17,7 +17,7 @@ import time
 from fractions import Fraction
 from typing import Any, Callable, Dict, List, Optional
 
-from .timecode import to_fps
+from .timecode import source_timecode, to_fps
 from .timeline.model import Clip, Marker, Segment, Timeline
 
 # Resolve's marker colors, as the API spells them
@@ -146,7 +146,7 @@ class Live:
 
     def _clip(self, item, kind: str, track: int, tl_start: int, fps: Fraction) -> Optional[Clip]:
         mpi = item.GetMediaPoolItem()
-        path, rate, tc0 = "", None, 0
+        path, rate, tc0, drop_frame = "", None, 0, False
         if mpi is not None:
             props = mpi.GetClipProperty() or {}
             path = props.get("File Path", "") or ""
@@ -154,19 +154,14 @@ class Live:
                 rate = to_fps(props.get("FPS") or fps)
             except (ValueError, ZeroDivisionError):
                 rate = fps
-            tc = props.get("Start TC") or ""
-            if tc and ":" in tc:
-                from .timecode import tc_to_frames
-                try:
-                    tc0 = tc_to_frames(tc, rate)
-                except ValueError:
-                    tc0 = 0
+            tc0, drop_frame = source_timecode(props.get("Start TC") or "", rate)
         rec_in = int(item.GetStart()) - tl_start
         dur = int(item.GetDuration())
         src_in = _source_start(item)
         src_len = int(round(Fraction(dur) * (rate or fps) / fps))
         return Clip(
             name=item.GetName(), path=path, src_in=src_in, src_out=src_in + src_len, rec_in=rec_in,
+            source_drop_frame=drop_frame,
             track=track, kind=kind, source_tc_start=tc0, color=_safe(item.GetClipColor, ""),
             ref=item, media_ref=mpi, src_rate=rate if rate and rate != fps else None, rec_duration=dur,
         )
