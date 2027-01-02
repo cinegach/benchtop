@@ -169,3 +169,37 @@ def test_demo_session_and_server():
         assert j["state"] == "done" and j["result"]["count"] == 3
     finally:
         httpd.shutdown()
+
+
+@pytest.mark.parametrize("fps,tc,tc0,end", [
+    (29.97, "01:00:00;00", 107892, "01:01:00;02"),
+    (59.94, "01:00:00;00", 215784, "01:01:00;04"),
+    (29.97, "01:00:00:00", 108000, "01:01:00:00"),
+])
+def test_vfx_pull_source_timecode(fps, tc, tc0, end):
+    from benchtop.tools import vfx_pull
+
+    timeline = MockTimeline("Edit", fps=fps, start=0)
+    source = MockMediaPoolItem("take.mov", fps=fps, start_tc=tc)
+    timeline.add(source, 0, 0, round(fps) * 60)
+    project = MockProject(fps=fps)
+    project.SetCurrentTimeline(timeline)
+    tl = Live(MockResolve(project)).read_timeline()
+    params = vfx_pull.settings({"source": "track", "track": 1, "handles": 0})
+    row, = vfx_pull.describe(tl, params, vfx_pull.find_shots(tl, params))
+    assert row["tc0"] == tc0
+    assert row["src_tc_in"] == row["cut_tc_in"] == tc
+    assert row["src_tc_out"] == row["cut_tc_out"] == end
+    assert row["rec_tc_in"] == "00:00:00:00"
+
+
+def test_probe_semicolon_at_integer_rate(monkeypatch):
+    from subprocess import CompletedProcess
+
+    data = {"streams": [{"codec_type": "video", "r_frame_rate": "30/1",
+                         "tags": {"timecode": "01:00:00;00"}}]}
+    monkeypatch.setattr(media, "ffprobe", lambda: "ffprobe")
+    monkeypatch.setattr(media, "_run", lambda *a, **kw: CompletedProcess([], 0, json.dumps(data)))
+    info = media.probe("take.mov")
+    assert info["timecode"] == "01:00:00;00"
+    assert info["tc_start_frames"] == 108000
