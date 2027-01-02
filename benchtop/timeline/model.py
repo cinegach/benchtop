@@ -29,6 +29,7 @@ class Clip:
     src_rate: Optional[Fraction] = None   # rate of src_* frames; None means the timeline rate
     rec_duration: Optional[int] = None    # timeline frames, when it differs from the source span
     extra: dict = field(default_factory=dict)
+    source_drop_frame: bool = False
 
     @property
     def duration(self) -> int:
